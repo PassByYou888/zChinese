@@ -1,0 +1,42 @@
+{
+  "files": {
+    "lexicon.tsv": {
+      "bytes": 6562557,
+      "lines": 445686,
+      "sha256": "978a4b3ab8cb8d64bd708d05db46dc826ee8904a8bd279a84e0537de47fb2693"
+    },
+    "names_cn.txt": {
+      "bytes": 12596161,
+      "lines": 1203134,
+      "sha256": "2af3273a4166b30981bf67077d2ffd553532e982518602b95ab2af5a5775259e"
+    },
+    "names_ancient.txt": {
+      "bytes": 2627554,
+      "lines": 255377,
+      "sha256": "6e7c3ffb96c22c5707dc5af3ead452a549640afa9b7fd484f0126387f7f7efdf"
+    },
+    "names_ja.txt": {
+      "bytes": 2596139,
+      "lines": 186799,
+      "sha256": "acab69ed965366bdf130930a55228e577d818ebf112dc2eff07e741912e51e31"
+    },
+    "names_en.txt": {
+      "bytes": 6437969,
+      "lines": 479635,
+      "sha256": "3b8176cbb56b6589c4f6dec35c8b3b09acaf6e2aef40c9ffe5fa539c755cd84b"
+    },
+    "surnames_cn.txt": {
+      "bytes": 2683,
+      "lines": 488,
+      "sha256": "fd4583f4723b7e79fc4712e4b8d4d2e6f8e6b45a111b70c31e163226eef22caf"
+    }
+  },
+  "general_words": 445686,
+  "names": {
+    "cn": 1203134,
+    "ancient": 255377,
+    "ja": 186799,
+    "en": 479635
+  },
+  "surnames": 488
+}
