@@ -80,7 +80,7 @@ end.
 ```powershell
 New-Item -ItemType Directory -Force tests/build | Out-Null
 fpc -Mdelphi -Sh -Fu"src" -FU"tests/build" -o"tests/build/test_zchinese.exe" "tests/test_zchinese.lpr"
-.	estsuild	est_zchinese.exe "dict"
+.\tests\build\test_zchinese.exe "dict"
 ```
 
 ### 编译演示工程（Lazarus/FPC）
