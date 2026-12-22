@@ -1,214 +1,170 @@
-# zChinese是什么
+# zChinese 2.0
 
-> **开发理念：以人类为中心，借助 AI 的力量。** 老张的所有项目都坚持这一原则：离开 AI 之后，人类仍然可以胜任并接手现有的开发。例如，你现在使用一个仓库的代码继续开发，可以完全脱离 AI，依靠源码、文档和常规工程流程独立完成；AI 只是加速开发的力量，不是接手项目的门槛。
+> 中文版：[README.md](README.md) | English version: [README_en.md](README_en.md)
 
-中文自然语言支持的开源项目，基于Pascal语言做中文向量化处理的开发包，100%兼容FPC的AnsiChar/UnicodeString机制，100%兼容delphi的Unicode机制
+**一个单功能的纯 Pascal 中文分词与姓名识别库：按词库切分中文文本，并标出中文名、古代人名、日文名与外文译名；兼容 FPC 与 Delphi 源码写法，Apache-2.0 许可证。**
 
-zChinese遵循Apache2.0开源协议
+## 这个仓库有什么用
 
-# zChinese的特点
-- 中文快速分词（三种快速分词：键值数据库分词，文本数据库分词，词性数据库分词）
-- 中文词性分析（词性数据库）
-- 中文词汇分类（键值数据库）
-- 意志力分析（词性数据库）
-- 中文量化分析（词性数据库）
-- 中文情感正负向分析（词性数据库）
-- 中文回馈正负向分析（词性数据库）
-- 繁体支持（GBK数据库）
-- 简体支持（GBK数据库）
-- 香港体支持（GBK数据库）
-- 乱码分析（GBK数据库）
-- 外置大规模词典数据库支持（外置词典数据库管理系统）
-- 内置小词典数据库
+- 纯中文分词：基于高频通用词库做动态规划切分，处理普通词语、数字、拉丁词、标点和空白。
+- 姓名识别：内置中文名、古代人名、日文名、外文译名四类姓名表，分词时直接输出姓名标签。
+- 姓氏启发式补全：遇到词库未收录的人名时，按“姓氏 + 1～2 个汉字”给出候选，并标注为启发式结果。
+- 词库可完全外置：`dict/` 目录下的文本词库可直接替换、裁剪或扩充，不依赖任何 DLL、数据库或网络服务。
+- 可与宿主程序一起编译：核心源码只有 4 个单元，复制到现有 FPC / Delphi 工程即可使用。
 
----
+### 适用场景
 
-## 开发平台支持
+- 中文文本预处理：把连续中文切成便于检索、统计或索引的词串。
+- 姓名抽取：从新闻、通讯录、订单备注等文本中抽取并区分姓名类别。
+- 批量文本工具：批量分词、关键词上下文定位、新词候选发现、词库体检。
+- 嵌入式离线环境：不能联网、不能带大模型权重的桌面或服务端程序。
 
-- Delphi及IDE要求：Delphi Rad studio XE10.3.1 or Last
-- FPC编译器支持:FPC3.0.4 or last,可参看本项目随附的[IOT入手指南](https://github.com/PassByYou888/ZServer4D/blob/master/Documents/%E5%85%A5%E6%89%8BIOT%E7%9A%84%E5%AE%8C%E5%85%A8%E6%94%BB%E7%95%A5.pdf)将FPC升级至github最新的版本
-- CodeTyphon 6.0 or last（尽量使用Online更新到最新的Cross工具链+相关库）
+### 它不做什么
 
----
+本仓库刻意只做“分词 + 姓名识别”，不是自然语言处理全家桶。它不提供词性标注、情感分析、文本分类、摘要、向量化、机器翻译或大模型推理。需要这些能力请使用独立的 Z-NLP 项目，不要把 ZChinese 扩展成多能力 NLP 框架。
 
-## CPU架构支持，test with Delphi 10.3 upate 1 and FPC 3.0.4
+## 与 Z-NLP 的区别（独立组件说明）
 
-- MIPS(fpc-little endian), soft float, test pass on QEMU 
-- intel X86(fpc-x86), soft float
-- x86 (Delphi + FPC), hard float
-- intel X64(fpc-x86_64), soft float
-- x86-64 (Delphi + FPC), hard float
-- ARM(fpc-arm32-eabi,soft float):ARMV3,ARMV4,ARMV4T,ARMV5,ARMV5T,ARMV5TE,ARMV5TEJ
-- ARM(fpc-arm32-eabi,hard float):ARMV6,ARMV6K,ARMV6T2,ARMV6Z,ARMV6M,ARMV7,ARMV7A,ARMV7R,ARMV7M,ARMV7EM
-- ARM(fpc-arm64-eabi,hard float):ARMV8，aarch64
+- **ZChinese**：单一功能分词库，核心问题是“把中文切成词，并标出姓名”。词库是静态文本词典，运行时不加载模型权重。
+- **Z-NLP**：自然语言处理工具集合，覆盖分词之外的分类、情感、关键词、摘要等上层能力；它与本仓库没有强制代码依赖，可以单独使用。
+- 如果只需要分词或姓名识别，直接复制本仓库的 `src/` 与 `dict/` 即可；不要把 Z-NLP 的额外依赖带进来。
 
+## 算法、词典来源与许可说明
 
-**特别提醒**
+> 本节不是法律意见。商业使用请结合所在法域咨询专业律师。
 
-- 基于zChinese的所有文本数据库均为UTF8 no bom编码，zChiense也能支持非UTF8编码，比如windows默认的中文ucs2和ascii
-- 基于FPC编译器使用zChinese时因为FPC的RT库默认为ansi字符处理机制，需要使用TUPascalString来处理Unicode的中文字符串
-- 已在zChinese内部做了FPC支持：fpc使用zChinese的原理是传递字符到zChinese函数时强制转换成UnicodeString字符串，待处理完成后，再转换成FPC的内核字符串处理机制
-- fpc在保存和读取基于zChinese的文本数据库时，均能支持UTF8
-- 因为delphi和fpc内核的字符串链表到百万级数量以后问题很多，zChinese内置了一套大字符串链表系统
-- delphi平台可以在手机以最小开销载入和使用
-- delphi平台请选用XE10以上版本，无需做Unicode支持
+- **分词算法**：先按字符类别把文本拆成连续片段，再对汉字/假名片段做动态规划。候选词的得分由“词长奖励 + 词频对数”组成，长词优先、同长度时高频词优先；单字未登录给予负分。
+- **姓名识别**：姓名表与通用词表分开存放。现代中文名、日文名、外文译名以及不太常见的古代人名优先保留姓名标签；同时是高频普通词和古代人名别名的词条（例如“普通”）仍按普通词输出，避免误报。姓氏启发式只在没有词典词覆盖、且不会吞掉已知词语或姓名时启用。
+- **词库来源**：新版词库由旧版 zChinese 1.x 的姓名分类语料整理而来，并用作者本地中文通用词频表做筛选与排序。词条数量与哈希记录在 `dict/manifest.json` 中，生成流程见 `tools/build_dict.py`。
+- **许可**：本仓库代码与整理后的词库采用 Apache License 2.0，详见根目录 `LICENSE`；第三方与历史语料来源说明见 `THIRD_PARTY_NOTICES.md`。
+- **名称与标识**：zChinese、Z-NLP 为作者项目名称，不代表任何标准组织或第三方产品的认证或背书。
+- **无担保**：本仓库按“现状”提供，不附带明示或暗示担保；分词与姓名识别结果需要使用者结合业务场景自行验证。
 
-# 数据下载
+## 仓库结构与使用
 
-词库，词典，机器人，分类词汇等相关数据需要额外下载
+- `src/` — 核心源码：`ZChinese.Types.pas`、`ZChinese.Lexicon.pas`、`ZChinese.Segmenter.pas`、`ZChinese.pas`。
+- `dict/` — 文本词库：`lexicon.tsv`（通用词与词频）、`names_cn.txt`、`names_ancient.txt`、`names_ja.txt`、`names_en.txt`、`surnames_cn.txt`、`manifest.json`。
+- `tests/` — FPC 自测程序 `test_zchinese.lpr`。
+- `demos/` — 8 个 Lazarus/FPC 演示工程、公共演示单元与 JPG 截图。
+- `docs/` — 架构、词库格式与使用说明。
+- `tools/` — 词库生成脚本与说明。
 
-https://github.com/PassByYou888/zChinese/releases
+### 最小示例
 
-# 使用演示
-```delphi
+```pascal
+uses
+  SysUtils, ZChinese, ZChinese.Types;
 
-// 在程序启动时，如OnShow or OnCreate里面，使用LoadAndMergeDict读取外部词库
-// 假如目录不存在，zChinese会自动创建词库目录
-// 假如你有一定数量的词库，那么，将需要使用的词库以对应格式copy到词库路径即会生效
-// LoadAndMergeDict在GBKMediaCenter.pas库中
-
-LoadAndMergeDict(词库路径);
-
-// 接下来，使用下列罗列的API即可
+var
+  E: TZChineseEngine;
+  Opt: TZCOptions;
+  Tokens: TZCTokenArray;
+  I: Integer;
+begin
+  E := TZChineseEngine.Create;
+  try
+    if not E.LoadDictionary('dict') then
+        Halt(1);
+    Opt := ZCDefaultOptions;
+    Tokens := E.Segment('张三丰在东京遇见田中太郎', Opt);
+    for I := 0 to Length(Tokens) - 1 do
+        WriteLn(string(Tokens[I].Text), ' -> ', string(ZCKindName(Tokens[I].Kind)));
+  finally
+    E.Free;
+  end;
+end.
 ```
 
-# API
-```delphi
-  // 键值词典分词，返回分词字符串，支持库：GBKBig.pas
-  DoStatus('键值词典分词：' + BigKeyWord('中文自然语言支持的开源项目，它是中文化处理的地基库', True));
+### 构建与自测
 
-  // 文本词典分词，返回分词字符串，支持库：GBKBig.pas
-  DoStatus('文本词典分词：' + BigWord('中文自然语言支持的开源项目，它是中文化处理的地基库', True));
-
-  // 词性分词，返回分词字符串，支持库：GBKVec.pas
-  DoStatus('词性分词：' + WordPart('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 词性分词+分析，返回字符串，支持库：GBKVec.pas
-  DoStatus('词性分词+分析：' + WordPartN('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 意志力分析，返回数值，支持库：GBKVec.pas
-  DoStatus('意志力分析：%d', [WillVec('中文自然语言支持的开源项目，感觉它是中文化处理的地基库')]);
-
-  // 中文量化分析，返回数值，支持库：GBKVec.pas
-  DoStatus('中文量化分析：%d', [WordVec('中文自然语言支持的开源项目，有一点要说明，它是中文化处理的地基库')]);
-
-  // 情感正负面分析，返回数值，支持库：GBKVec.pas
-  DoStatus('情感负面分析：%d', [BadEmotion('中文自然语言支持的开源项目，它是中文化处理的地基库，可是我现在心情不太好，让我冷静一下再说')]);
-  DoStatus('情感正面分析：%d', [GoodEmotion('中文自然语言支持的开源项目，它是中文化处理的地基库')]);
-
-  // 回馈正负面分析，返回数值，支持库：GBKVec.pas
-  DoStatus('回馈负面分析:%d', [BadRep('中文自然语言支持的开源项目，它是中文化处理的地基库，我心情不好，什么都感觉很差')]);
-  DoStatus('回馈正面分析:%d', [GoodRep('中文自然语言支持的开源项目，它是中文化处理的地基库')]);
-
-  // GBK中文字符串自动化修复，自动修正繁体编码为简体，自动修正全角符号为半角，支持库：GBK.pas
-  DoStatus('GBK中文字符串自动化修复：' + GBKString('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 自动逆向拼音编码，自动返回带音标的字符串结果，自动区分多音字，支持库：GBK.pas
-  DoStatus('自动逆向拼音编码：' + PY('中文自然语言支持的开源项目，它是中文化处理的地基库', True));
-  DoStatus('自动逆向拼音编码：' + PY('中文自然语言支持的开源项目，它是中文化处理的地基库', False));
-
-  // 简体转繁体，非纯编码转换，会自动生成繁体词组，支持库：GBK.pas
-  DoStatus('简体转繁体：' + S2T('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 简体转香港繁体，非纯编码转换，会自动生成香港繁体词组，支持库：GBK.pas
-  DoStatus('简体转香港繁体：' + S2HK('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 简体转台湾繁体，非纯编码转换，会自动生成台湾繁体词组，支持库：GBK.pas
-  DoStatus('简体转台湾繁体：' + S2TW('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
-  // 繁体转简体，非纯编码转换，会自动分析词组，如：网际互联网->互联网，支持库：GBK.pas
-  DoStatus('繁体转简体：' + T2S('中文自然语言支持的开源项目，它是中文化处理的地基库'));
-
+```powershell
+New-Item -ItemType Directory -Force tests/build | Out-Null
+fpc -Mdelphi -Sh -Fu"src" -FU"tests/build" -o"tests/build/test_zchinese.exe" "tests/test_zchinese.lpr"
+.	estsuild	est_zchinese.exe "dict"
 ```
 
----
+### 编译演示工程（Lazarus/FPC）
 
-## 更新日志
+```powershell
+lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
+```
 
-**2021-9-22**
+其余演示按同样方式替换目录名即可；演示程序启动时自动在自身目录附近查找 `dict/`，也可以用 `--dict=<词库目录>` 指定，或用 `--shot=<png路径>` 生成窗口截图后退出。
 
-- delphi 11支持
-- lazarus可跨平台编译，linux不支持小碎片，切词非常慢，使用可挂接MM库 https://github.com/PassByYou888/jemalloc4p
+## 项目状态与边界
 
-**2020-3**
+- 核心库：4 个单元，已在 FPC 3.2.2 上完成真实编译与自测，自测结果 `TOTAL_FAIL 0`，核心词库加载与分词约 2 秒量级。
+- 演示工程：8 个 Lazarus/FPC 工程全部真实编译通过并已运行截图；Delphi 只做源码级兼容写法，未附带 Delphi 工程，未在 Delphi 下实测。
+- 词库规模：通用词 445,686 条；中文名 1,203,134 条；古代人名 255,377 条；日文名 186,799 条；外文译名 479,635 条；姓氏 488 条；总词条 2,481,588 条，最大词长 14 个字符。
+- 能力边界：不包含情感、分类、摘要、向量化、实体关系、语法解析等 NLP 能力；姓名启发式对极生僻姓氏或歧义词可能产生误报，应按业务场景复核。
+- 平台边界：本版本只在 Windows 下的 FPC / Lazarus 实测；Linux、macOS 与 Delphi 未实测，需自行编译验证。
 
-- 内置字典数据库不再存放于Code中,使用resource代替
-- 内置字典提供了编辑支持方式
-- 外置字典新增数据库支持
-- 新增tools,已包含源码
+## 许可证
 
-**2019-4**
-
-- 修复ListEngine中的IgnoreCase问题，感谢qq56571173
-- 内核字符串支持平台编码的bytes
-- 内核字符串支持平台编码的PChar,PAnaiChar
-
-**2018-7-6**
-
-- 全面支持Linux(fpc方向)
-- 大幅修正底层库的命名规则
-- 全面支持Linux桌面级的机器学习应用程序开发
-- 对fpc编译器3.1.1全面支持
-- 新增大小字节序支持
-- 修复对32位fpc编译器不认for用Int64的问题
-- 修复字符串在fpc编译器运行于linux发生异常的问题
-- 分别新增Delphi和lazarus两个平台的Demo，可以运行于所有操作系统
-
-
-**2018-4-22**
-- 更新内置中文小字典
-
-
-
-
-
-----------
-
-- create by.qq600585
-- 2018-4
-
----
+本项目采用 Apache License 2.0，允许使用、复制、修改、分发与商业使用，再分发时保留声明与许可文本。完整条款见 [LICENSE](LICENSE)，第三方与历史语料说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 项目依赖关系
 
-- 构建与运行所需的工具链、第三方组件与模型等依赖见上文对应章节。
-- 相关仓库与项目：[ZServer4D](https://github.com/PassByYou888/ZServer4D)、[jemalloc4p](https://github.com/PassByYou888/jemalloc4p)。
-
----
+- 构建依赖：FPC 3.2.2 或更高版本（命令行自测）；Lazarus 2.x 或更高版本（演示工程，已验证 Lazarus 4.8 + FPC 3.2.2）。
+- 运行依赖：只用 Object Pascal 标准 RTL / LCL（仅演示界面使用 LCL）；核心库运行时不需要外部 DLL、数据库、GPU 或网络。
+- 词库依赖：`dict/` 目录必须与程序一起分发；`dict/manifest.json` 可用来核对文件完整性。
+- 相关项目：Z-NLP 是独立的自然语言处理工具集合，与本仓库没有强制代码依赖；二者可按需同时使用，也可以完全分开部署。
 
 ## 技术体系构成
 
-按项目源码文件归类：
-
-- NLP 与中文体系（S11）
-- 基础库体系（S01）
-
----
+- 核心层：Object Pascal 编写的 UTF-8 编解码、哈希词库、动态规划分词器与姓名启发式模块。
+- 词库层：6 个 UTF-8 文本词典文件与 1 个 JSON 清单；启动时整体载入内存，查询走开放寻址哈希表。
+- 演示层：Lazarus/FPC 桌面演示程序，共 8 个独立工程；公共演示单元封装词库定位、界面创建与截图输出。
+- 工具层：Python 3 词库构建脚本，用于从历史词库与词频表生成可复核的新版词典。
 
 ## 代码量统计
 
-- 代码行（非空、非注释）：107,039 行
-- 物理行：127,743 行
-- 代码文件：88 个
-- 语言构成：Pascal 106,582 行（99.6%）；ASM 415 行（0.4%）；Shell/Bat/PS 42 行（0.0%）
-- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
-
----
+- 核心源码：4 个 `.pas` 单元，约 1,232 行。
+- 自测程序：1 个 `.lpr` 文件，约 79 行。
+- 演示工程：26 个 `.pas` / `.lpr` / `.lpi` 文件，约 3,549 行（含 Lazarus 工程文件）。
+- 词库文件：7 个文件，共约 2,481,588 条词条，原始文本约 31 MB。
+- 文档：中文与英文 README、llms.txt、docs 与 demos 说明若干。
 
 ## AI 重生成成本假设估算
 
-> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
->
-> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
+以下为假设性估算，不代表实际发生费用，也不代表代码全部由 AI 生成。按核心源码与演示源码合计约 4,860 行 Pascal 计算，单次生成约需 7 万～10 万输出 token；考虑编译报错返工、界面微调、文档与校对，整体约需 50 万～120 万等效 token。按不同模型与接口单价折算，大致在数元到数十元人民币量级；若包含人工设计、截图检查与长期维护，实际投入会更高。
 
-- 源码规模：约 1,161,222 tokens（按 3.34 字符/token 抽样换算）
-- 假设 token 消耗：输入约 23,224,440 tokens、输出约 9,289,776 tokens
-- DeepSeek（deepseek-v4-pro 白天价）：约 ¥460（$64.77）
-- Claude（Claude Sonnet 5.5/5.6）：约 ¥989（$139）
-- GPT（GPT-6.2 Sol）：约 ¥989（$139）
+## Demo 列表与运行截图
 
----
+以下演示均为 Lazarus/FPC 工程，按功能顺序排列；全部截图位于 `demos/screenshots/`，每张图上方一行说明用途。
+
+001 分词工作台：输入文本并查看分词结果、逐词类别与词频明细，支持开关姓名识别。
+
+![001 分词工作台](demos/screenshots/001_segment_desk.jpg)
+
+002 姓名识别台：从任意文本中抽取中文名、古代人名、日文名、外文译名与姓氏启发式姓名，并去重汇总。
+
+![002 姓名识别台](demos/screenshots/002_name_spotter.jpg)
+
+003 联系人信息拆分：从杂乱的收货信息中拆出姓名、电话与地址。
+
+![003 联系人信息拆分](demos/screenshots/003_contact_parser.jpg)
+
+004 批量文本分词：处理文件夹内多个 `.txt` 文本，汇总词数与姓名数并导出 TSV。
+
+![004 批量文本分词](demos/screenshots/004_batch_segment.jpg)
+
+005 文档关键词定位：按关键词检索文本并输出命中次数与上下文窗口。
+
+![005 文档关键词定位](demos/screenshots/005_keyword_finder.jpg)
+
+006 新词候选发现：统计分词后的未登录汉字串，帮助发现词库外的新词候选。
+
+![006 新词候选发现](demos/screenshots/006_new_word_finder.jpg)
+
+007 词库体检与查询：查看词库加载规模、类别位、词频，并验证单条文本的分词结果。
+
+![007 词库体检与查询](demos/screenshots/007_lexicon_inspect.jpg)
+
+008 分词模式对比：对比纯词典、词典加姓名词典、词典加姓名词典加姓氏启发式三种模式的切分差异。
+
+![008 分词模式对比](demos/screenshots/008_mode_compare.jpg)
 
 ## 关于作者
 
-**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。
+老张（QQ: 600585），GitHub：[PassByYou888](https://github.com/PassByYou888)。始于对纯 Pascal 中文工具的热爱，欢迎 Issue 与 PR；采用前请自行编译验证，项目当前处于 2.0 重构后的持续维护状态。

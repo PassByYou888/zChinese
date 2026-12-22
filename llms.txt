@@ -1,0 +1,63 @@
+# zChinese 2.0 — LLM repository index
+
+## Summary
+zChinese 2.0 is a single-purpose pure Pascal Chinese word segmenter with personal-name recognition. It splits Chinese text with an external text dictionary and tags modern Chinese, ancient Chinese, Japanese and transliterated Western names. It is deliberately not a general NLP toolkit and is separate from Z-NLP.
+
+## Key facts
+- Repository: PassByYou888/zChinese
+- Version: 2.0.0
+- License: Apache-2.0
+- Language: Object Pascal (FPC/Lazarus; Delphi-compatible source style)
+- Core units: 4
+- Demos: 8 Lazarus/FPC projects
+- Screenshots: 8 JPG images under demos/screenshots/
+- Dictionary: 445,686 general words; 1,203,134 Chinese names; 255,377 ancient names; 186,799 Japanese names; 479,635 Western transliterations; 488 surnames; 2,481,588 entries total; maximum word length 14.
+
+## Capabilities
+- UTF-8 Chinese text segmentation via dynamic programming over a hash lexicon
+- Name tagging: tkNameCN, tkNameAncient, tkNameJA, tkNameEN
+- Surname plus 1-2 character heuristic fallback for out-of-vocabulary names
+- Frequency-aware scoring and unknown single-character penalty
+- External dictionary files, no network, no GPU, no model weights
+
+## Quick start
+- Self-test: build tests/test_zchinese.lpr with FPC and run with the dict folder
+- Build a demo: lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
+- Use TZChineseEngine.LoadDictionary('dict'), then Segment / SegmentWords / ExtractNames
+
+## API and unit map
+- src/ZChinese.pas — TZChineseEngine facade
+- src/ZChinese.Types.pas — TZCOptions, TZCToken, TZCTokenKind, UTF-8 helpers
+- src/ZChinese.Lexicon.pas — TZCLexicon, LoadDictionaryDir, Lookup, IsSurnameAt
+- src/ZChinese.Segmenter.pas — TZCSegmenter, Segment, SegmentWords, ExtractNames, token formatting helpers
+- src/ZChinese.Types.pas + ZChinese.pas + ZChinese.Lexicon.pas + ZChinese.Segmenter.pas are the complete runtime closure
+
+## Repository index
+- src/ — core Pascal units
+- dict/ — text dictionary files and manifest.json
+- tests/ — FPC self-test
+- demos/ — 8 Lazarus/FPC demos, shared units, pmmake.pms
+- demos/screenshots/ — 8 JPG screenshots referenced by root READMEs
+- docs/ — architecture and dictionary notes
+- tools/ — dictionary build script
+
+## Demos and screenshots
+Root README.md and README_en.md embed all 8 JPG screenshots near the end, each with a one-line purpose note. Demos cover: segment desk, name spotter, contact parser, batch segment, keyword finder, new-word finder, lexicon inspection and mode comparison.
+
+## Verification
+- FPC 3.2.2 compile and self-test passed with TOTAL_FAIL 0
+- 8 Lazarus/FPC demos compiled and captured
+- CPU environment only; no GPU used
+- Delphi, Linux and macOS not tested
+
+## Limits
+- Not an NLP toolkit: no sentiment, classification, summary, embeddings, translation or LLM inference
+- Heuristic names may produce false positives; review for production
+- Dictionary is static; new words need dictionary updates or heuristics
+
+## Related projects
+- Z-NLP — separate NLP toolkit, no mandatory code dependency
+- Z-framework — broader Pascal ecosystem by the same author; this repository does not require it
+
+## Keywords
+chinese, segmentation, tokenizer, word-segmentation, chinese-names, personal-name-recognition, pascal, fpc, lazarus, delphi, utf-8, lexicon, z-framework
