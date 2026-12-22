@@ -21,11 +21,15 @@ zChinese遵循Apache2.0开源协议
 - 外置大规模词典数据库支持（外置词典数据库管理系统）
 - 内置小词典数据库
 
+---
+
 ## 开发平台支持
 
 - Delphi及IDE要求：Delphi Rad studio XE10.3.1 or Last
 - FPC编译器支持:FPC3.0.4 or last,可参看本项目随附的[IOT入手指南](https://github.com/PassByYou888/ZServer4D/blob/master/Documents/%E5%85%A5%E6%89%8BIOT%E7%9A%84%E5%AE%8C%E5%85%A8%E6%94%BB%E7%95%A5.pdf)将FPC升级至github最新的版本
 - CodeTyphon 6.0 or last（尽量使用Online更新到最新的Cross工具链+相关库）
+
+---
 
 ## CPU架构支持，test with Delphi 10.3 upate 1 and FPC 3.0.4
 
@@ -117,6 +121,8 @@ LoadAndMergeDict(词库路径);
 
 ```
 
+---
+
 ## 更新日志
 
 **2021-9-22**
@@ -163,12 +169,21 @@ LoadAndMergeDict(词库路径);
 
 ---
 
+## 项目依赖关系
+
+- 构建与运行所需的工具链、第三方组件与模型等依赖见上文对应章节。
+- 相关仓库与项目：[ZServer4D](https://github.com/PassByYou888/ZServer4D)、[jemalloc4p](https://github.com/PassByYou888/jemalloc4p)。
+
+---
+
 ## 技术体系构成
 
 按项目源码文件归类：
 
 - NLP 与中文体系（S11）
 - 基础库体系（S01）
+
+---
 
 ## 代码量统计
 
@@ -191,3 +206,9 @@ LoadAndMergeDict(词库路径);
 - DeepSeek（deepseek-v4-pro 白天价）：约 ¥460（$64.77）
 - Claude（Claude Sonnet 5.5/5.6）：约 ¥989（$139）
 - GPT（GPT-6.2 Sol）：约 ¥989（$139）
+
+---
+
+## 关于作者
+
+**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。
