@@ -29,9 +29,9 @@ zChinese遵循Apache2.0开源协议
 
 - MIPS(fpc-little endian), soft float, test pass on QEMU 
 - intel X86(fpc-x86), soft float
-- intel X86(delphi+fpc), hard float,80386,PENTIUM,PENTIUM2,PENTIUM3,PENTIUM4,PENTIUMM,COREI,COREAVX,COREAVX2
+- x86 (Delphi + FPC), hard float
 - intel X64(fpc-x86_64), soft float
-- intel X64(delphi+fpc), hard float,ATHLON64,COREI,COREAVX,COREAVX2
+- x86-64 (Delphi + FPC), hard float
 - ARM(fpc-arm32-eabi,soft float):ARMV3,ARMV4,ARMV4T,ARMV5,ARMV5T,ARMV5TE,ARMV5TEJ
 - ARM(fpc-arm32-eabi,hard float):ARMV6,ARMV6K,ARMV6T2,ARMV6Z,ARMV6M,ARMV7,ARMV7A,ARMV7R,ARMV7M,ARMV7EM
 - ARM(fpc-arm64-eabi,hard float):ARMV8，aarch64
@@ -158,3 +158,20 @@ LoadAndMergeDict(词库路径);
 
 - create by.qq600585
 - 2018-4
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- NLP 与中文体系（S11）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：107,039 行
+- 物理行：127,743 行
+- 代码文件：88 个
+- 语言构成：Pascal 106,582 行（99.6%）；ASM 415 行（0.4%）；Shell/Bat/PS 42 行（0.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
