@@ -1,0 +1,11 @@
+# build outputs
+build/
+tests/build/
+demos/binary/
+demos/Temp/
+*.exe
+*.o
+*.ppu
+*.obj
+*.compiled
+*.log
