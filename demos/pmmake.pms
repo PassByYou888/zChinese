@@ -1,0 +1,20 @@
+defaults begin
+  kind        = auto;
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  unitpath    = '.', 'Common', '../../src';
+  emitpaths   = off;
+  scan        = off;
+end
+
+discover '.' begin
+  depth    = 2;
+  kinds    = both;
+  missing  = generate;
+  existing = correct;
+  kind     = auto;
+  output   = '../binary';
+  intdir   = '../Temp/lib/${project}';
+end
