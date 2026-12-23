@@ -89,12 +89,12 @@ fpc -Mdelphi -Sh -Fu"src" -FU"tests/build" -o"tests/build/test_zchinese.exe" "te
 lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
 ```
 
-其余演示按同样方式替换目录名即可；演示程序启动时自动在自身目录附近查找 `dict/`，也可以用 `--dict=<词库目录>` 指定，或用 `--shot=<png路径>` 生成窗口截图后退出。
+其余演示按同样方式替换目录名即可；演示程序启动时自动在自身目录附近查找 `dict/`，也可以用 `--dict=<词库目录>` 指定，或用 `--shot=<png路径>` 生成窗口截图后退出。演示界面统一使用 Lazarus IDE Form Designer 设计的共享窗体 `demos/Common/ZCDemo.HostForm.lfm`，各演示只做数据绑定与事件处理。
 
 ## 项目状态与边界
 
 - 核心库：4 个单元，已在 FPC 3.2.2 上完成真实编译与自测，自测结果 `TOTAL_FAIL 0`，核心词库加载与分词约 2 秒量级。
-- 演示工程：8 个 Lazarus/FPC 工程全部真实编译通过并已运行截图；Delphi 只做源码级兼容写法，未附带 Delphi 工程，未在 Delphi 下实测。
+- 演示工程：8 个 Lazarus/FPC 工程全部真实编译通过并已运行截图；共用由 Lazarus IDE Form Designer 维护的 `demos/Common/ZCDemo.HostForm.lfm` 窗体，各演示只写绑定与业务；Delphi 只做源码级兼容写法，未附带 Delphi 工程，未在 Delphi 下实测。
 - 词库规模：通用词 445,686 条；中文名 1,203,134 条；古代人名 255,377 条；日文名 186,799 条；外文译名 479,635 条；姓氏 488 条；总词条 2,481,588 条，最大词长 14 个字符。
 - 能力边界：不包含情感、分类、摘要、向量化、实体关系、语法解析等 NLP 能力；姓名启发式对极生僻姓氏或歧义词可能产生误报，应按业务场景复核。
 - 平台边界：本版本只在 Windows 下的 FPC / Lazarus 实测；Linux、macOS 与 Delphi 未实测，需自行编译验证。
@@ -114,7 +114,7 @@ lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
 
 - 核心层：Object Pascal 编写的 UTF-8 编解码、哈希词库、动态规划分词器与姓名启发式模块。
 - 词库层：6 个 UTF-8 文本词典文件与 1 个 JSON 清单；启动时整体载入内存，查询走开放寻址哈希表。
-- 演示层：Lazarus/FPC 桌面演示程序，共 8 个独立工程；公共演示单元封装词库定位、界面创建与截图输出。
+- 演示层：Lazarus/FPC 桌面演示程序，共 8 个独立工程；共享设计器窗体 `demos/Common/ZCDemo.HostForm.lfm` 提供统一布局，公共演示单元封装词库定位、控件绑定、事件与截图输出。
 - 工具层：Python 3 词库构建脚本，用于从历史词库与词频表生成可复核的新版词典。
 
 ## 代码量统计

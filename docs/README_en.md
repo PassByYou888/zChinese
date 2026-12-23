@@ -41,4 +41,4 @@ flowchart LR
 
 ## Demos and screenshots
 
-Purpose notes, build instructions and JPG screenshots for the 8 Lazarus/FPC demos are kept in the "Demo list and screenshots" section of [README_en.md](../README_en.md) and in [demos/README_en.md](../demos/README_en.md). This page does not repeat the images.
+Purpose notes, build instructions and JPG screenshots for the 8 Lazarus/FPC demos are kept in the "Demo list and screenshots" section of [README_en.md](../README_en.md) and in [demos/README_en.md](../demos/README_en.md). This page does not repeat the images. All demo windows use the shared Lazarus IDE Form Designer layout `demos/Common/ZCDemo.HostForm.lfm`; each demo unit only handles control binding and business logic.

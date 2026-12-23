@@ -5,7 +5,7 @@ zChinese 2.0 is a single-purpose pure Pascal Chinese word segmenter with persona
 
 ## Key facts
 - Repository: PassByYou888/zChinese
-- Version: 2.0.0
+- Version: 2.0.1
 - License: Apache-2.0
 - Language: Object Pascal (FPC/Lazarus; Delphi-compatible source style)
 - Core units: 4
@@ -36,7 +36,7 @@ zChinese 2.0 is a single-purpose pure Pascal Chinese word segmenter with persona
 - src/ — core Pascal units
 - dict/ — text dictionary files and manifest.json
 - tests/ — FPC self-test
-- demos/ — 8 Lazarus/FPC demos, shared units, pmmake.pms
+- demos/ — 8 Lazarus/FPC demos, shared Form Designer host ZCDemo.HostForm.lfm, shared units, pmmake.pms
 - demos/screenshots/ — 8 JPG screenshots referenced by root READMEs
 - docs/ — architecture and dictionary notes
 - tools/ — dictionary build script
@@ -46,7 +46,7 @@ Root README.md and README_en.md embed all 8 JPG screenshots near the end, each w
 
 ## Verification
 - FPC 3.2.2 compile and self-test passed with TOTAL_FAIL 0
-- 8 Lazarus/FPC demos compiled and captured
+- 8 Lazarus/FPC demos compiled and captured; all share the Lazarus IDE Form Designer layout demos/Common/ZCDemo.HostForm.lfm and use designer-plus-code units
 - CPU environment only; no GPU used
 - Delphi, Linux and macOS not tested
 

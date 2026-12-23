@@ -89,12 +89,12 @@ fpc -Mdelphi -Sh -Fu"src" -FU"tests/build" -o"tests/build/test_zchinese.exe" "te
 lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
 ```
 
-Use the same pattern for the other demos by replacing the directory name. Demo programs look for `dict/` near the executable, accept `--dict=<folder>` to override it, and accept `--shot=<png path>` to save a window capture and exit.
+Use the same pattern for the other demos by replacing the directory name. Demo programs look for `dict/` near the executable, accept `--dict=<folder>` to override it, and accept `--shot=<png path>` to save a window capture and exit. Demo windows share the Lazarus IDE Form Designer layout `demos/Common/ZCDemo.HostForm.lfm`; each demo only binds captions, events and business logic.
 
 ## Project status and limits
 
 - Core library: 4 units, really compiled and self-tested with FPC 3.2.2; self-test reports `TOTAL_FAIL 0`, and loading plus segmenting is in the roughly 2-second range.
-- Demos: 8 Lazarus/FPC projects all compiled and captured successfully; Delphi compatibility is source-style only, with no Delphi project shipped and no Delphi runtime test performed.
+- Demos: 8 Lazarus/FPC projects all compiled and captured successfully; they share the Lazarus IDE Form Designer form `demos/Common/ZCDemo.HostForm.lfm`, and Delphi compatibility is source-style only, with no Delphi project shipped and no Delphi runtime test performed.
 - Dictionary size: 445,686 general words; 1,203,134 Chinese names; 255,377 ancient names; 186,799 Japanese names; 479,635 Western transliterations; 488 surnames; 2,481,588 entries in total, maximum word length 14 characters.
 - Capability limits: no sentiment, classification, summary, embeddings, relation extraction or syntax parsing; the surname heuristic may produce false positives for rare surnames or ambiguous words and should be reviewed in production.
 - Platform limits: this release was only tested on Windows with FPC/Lazarus; Linux, macOS and Delphi are untested and need your own verification.
@@ -114,7 +114,7 @@ Apache License 2.0. You may use, copy, modify, distribute and commercialize the 
 
 - Core: Object Pascal UTF-8 codec, open-addressing hash lexicon, dynamic-programming segmenter and surname heuristic.
 - Dictionary: 6 UTF-8 text dictionary files plus 1 JSON manifest; loaded into memory at startup and queried through a hash table.
-- Demos: 8 independent Lazarus/FPC desktop projects; shared demo units handle dictionary discovery, form construction and screenshots.
+- Demos: 8 independent Lazarus/FPC desktop projects; they share the Lazarus IDE Form Designer form `demos/Common/ZCDemo.HostForm.lfm`, while each demo only writes bindings and business logic. Shared demo units handle dictionary discovery, control binding, events and screenshots.
 - Tools: Python 3 dictionary build script that produces the new lexicons from the historical dictionary and frequency table.
 
 ## Code statistics

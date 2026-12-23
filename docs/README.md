@@ -41,4 +41,4 @@ flowchart LR
 
 ## 演示与截图
 
-8 个 Lazarus/FPC 演示的用途说明、构建方式与 JPG 截图统一放在根目录 [README.md](../README.md) 的“Demo 列表与运行截图”章节和 [demos/README.md](../demos/README.md) 中；本页不重复嵌图。
+8 个 Lazarus/FPC 演示的用途说明、构建方式与 JPG 截图统一放在根目录 [README.md](../README.md) 的“Demo 列表与运行截图”章节和 [demos/README.md](../demos/README.md) 中；本页不重复嵌图。演示界面统一使用 Lazarus IDE Form Designer 设计的共享窗体 `demos/Common/ZCDemo.HostForm.lfm`，各演示单元只负责控件绑定与业务逻辑。
