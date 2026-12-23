@@ -9,78 +9,28 @@ unit ZC_LexiconInspectForm;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics,
-  ZChinese, ZChinese.Types, ZChinese.Lexicon, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared;
+  Classes, SysUtils, Forms, Controls, StdCtrls, Graphics,
+  ZChinese, ZChinese.Types, ZChinese.Lexicon, ZChinese.Segmenter, ZChineseDemo.Kit,
+  ZCDemo.Shared, ZCDemo.HostForm;
 
 type
-  TZCLexiconInspectForm = class(TForm)
+  TZCLexiconInspectForm = class(TObject)
   private
-    FMemoInfo, FMemoResult: TMemo;
-    FEditQuery: TEdit;
-    FFooter: TLabel;
+    FHost: TZCDemoHostForm;
     FEngine: TZChineseEngine;
     FErr: string;
     FShown: Boolean;
-    procedure BuildUI;
-    procedure DoShow_;
+    procedure FormShow_(Sender: TObject);
     procedure BtnQuery_(Sender: TObject);
     procedure RunQuery;
-  protected
-    procedure DoShow; override;
   public
-    constructor Create(AOwner: TComponent); override;
+    constructor Create(AHost: TZCDemoHostForm);
     destructor Destroy; override;
   end;
 
 implementation
 
-constructor TZCLexiconInspectForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  InitFormLook(Self, 'ZChinese 007 · 词库体检与查询',
-    '查看词库加载规模、词条类别与词频，并验证单条文本的分词结果', 1180, 720);
-  FShown := False;
-  BuildUI;
-end;
-
-destructor TZCLexiconInspectForm.Destroy;
-begin
-  FEngine.Free;
-  inherited Destroy;
-end;
-
-procedure TZCLexiconInspectForm.DoShow;
-begin
-  inherited DoShow;
-  DoShow_;
-end;
-
-procedure TZCLexiconInspectForm.BuildUI;
-begin
-  FFooter := MakeFooter(Self);
-  MakeLabel(Self, 16, 88, 300, 22, '词库加载信息', 12, True);
-  FMemoInfo := MakeMemo(Self, 16, 112, 1148, 130, True);
-
-  MakeLabel(Self, 16, 258, 200, 24, '查询词条或文本', 12, True);
-  FEditQuery := TEdit.Create(Self);
-  FEditQuery.Parent := Self;
-  FEditQuery.Left := 180;
-  FEditQuery.Top := 254;
-  FEditQuery.Width := 560;
-  FEditQuery.Height := 30;
-  FEditQuery.Font.Name := 'Microsoft YaHei';
-  FEditQuery.Font.Size := 12;
-  FEditQuery.Color := clWhite;
-  FEditQuery.Font.Color := clBlack;
-  FEditQuery.Text := '张三丰';
-
-  MakeButton(Self, 756, 252, 130, 36, '查询并分词', BtnQuery_);
-
-  MakeLabel(Self, 16, 306, 300, 22, '查询结果', 12, True);
-  FMemoResult := MakeMemo(Self, 16, 330, 1148, 348, True);
-end;
-
-procedure TZCLexiconInspectForm.DoShow_;
+procedure TZCLexiconInspectForm.FormShow_(Sender: TObject);
 begin
   if FShown then
       Exit;
@@ -88,29 +38,34 @@ begin
   FEngine := NewEngine(FErr);
   if FEngine = nil then
     begin
-      FMemoInfo.Text := '无法加载词库：' + FErr;
-      SetFooter(FFooter, '词库未加载');
+      FHost.MemoOutput1.Text := '无法加载词库：' + FErr;
+      SetFooter(FHost.LblFooter, '词库未加载');
     end
   else
     begin
-      FMemoInfo.Text :=
+      FHost.MemoOutput1.Text :=
         '词库目录：' + ExtractFileName(ExcludeTrailingPathDelimiter(DemoDictDir)) + sLineBreak +
         '词条总数：' + IntToStr(FEngine.Lexicon.EntryCount) +
         '    最大词长：' + IntToStr(FEngine.Lexicon.MaxWordChars) + ' 字' + sLineBreak +
         '加载明细：' + string(FEngine.Lexicon.LoadedFiles);
       RunQuery;
     end;
-  FinishShow(Self);
+  FinishShow(FHost);
 end;
 
 procedure TZCLexiconInspectForm.BtnQuery_(Sender: TObject);
 begin
+  if FEngine = nil then
+    begin
+      FHost.MemoOutput2.Text := '词库尚未加载：' + FErr;
+      Exit;
+    end;
   RunQuery;
 end;
 
 procedure TZCLexiconInspectForm.RunQuery;
 var
-  Q: string;
+  Q, SegText: string;
   KM: Byte;
   FQ: Integer;
   Hit: Boolean;
@@ -122,9 +77,18 @@ var
 begin
   if FEngine = nil then
       Exit;
-  Q := Trim(FEditQuery.Text);
+  Q := Trim(FHost.EditInput.Text);
   if Q = '' then
+      Q := Trim(FHost.MemoInput.Text);
+  if Q = '' then
+    begin
+      FHost.MemoOutput2.Text := '请输入要查询的词条或文本。';
       Exit;
+    end;
+  SegText := Trim(FHost.MemoInput.Text);
+  if SegText = '' then
+      SegText := Q;
+
   OutText := '查询词条：' + Q + sLineBreak;
   Hit := FEngine.Lexicon.LookupWord(Q, KM, FQ);
   if Hit then
@@ -143,12 +107,12 @@ begin
   else
       OutText := OutText + '  词库命中：否（未收录，分词时按未登录字或启发式姓名处理）' + sLineBreak;
 
-  OutText := OutText + sLineBreak + '分词结果：' + sLineBreak;
+  OutText := OutText + sLineBreak + '分词结果（' + SegText + '）：' + sLineBreak;
   Opt := ZCDefaultOptions;
   Opt.NameRecognition := True;
   Opt.HeuristicNames := True;
-  Tokens := FEngine.Segment(Q, Opt);
-  OutText := OutText + TokensToWrapped(Tokens, ' / ', 44) + sLineBreak + sLineBreak;
+  Tokens := FEngine.Segment(SegText, Opt);
+  OutText := OutText + TokensToWrapped(Tokens, ' / ', 30) + sLineBreak + sLineBreak;
   for I := 0 to Length(Tokens) - 1 do
     begin
       OutText := OutText + IntToStr(I + 1) + '. ' + string(Tokens[I].Text) +
@@ -159,8 +123,42 @@ begin
           OutText := OutText + '  freq=' + IntToStr(Tokens[I].Weight);
       OutText := OutText + sLineBreak;
     end;
-  FMemoResult.Text := OutText;
-  SetFooter(FFooter, '词条总数 ' + IntToStr(FEngine.Lexicon.EntryCount) + ' 条');
+  FHost.MemoOutput2.Text := OutText;
+  SetFooter(FHost.LblFooter, '词条总数 ' + IntToStr(FEngine.Lexicon.EntryCount) + ' 条');
+end;
+
+constructor TZCLexiconInspectForm.Create(AHost: TZCDemoHostForm);
+begin
+  inherited Create;
+  FHost := AHost;
+  FShown := False;
+  FHost.Caption := 'ZChinese 007 · 词库体检与查询';
+  FHost.LblTitle.Caption := 'ZChinese 007 · 词库体检与查询';
+  FHost.LblSubTitle.Caption := '查看词库加载规模、词条类别与词频，并验证单条文本的分词结果';
+  FHost.LblInput.Caption := '分词自测文本';
+  FHost.LblOutput1.Caption := '词库加载信息';
+  FHost.LblOutput2.Caption := '查询结果';
+  FHost.LblOutput3.Caption := '操作说明';
+  FHost.BtnPrimary.Caption := '查询并分词';
+  FHost.BtnSecondary.Visible := False;
+  FHost.BtnTertiary.Visible := False;
+  FHost.CheckOption.Visible := False;
+  FHost.EditInput.Visible := True;
+  FHost.EditInput.Text := '张三丰';
+  FHost.MemoInput.Text := '张三丰';
+  FHost.MemoOutput3.Text :=
+    '· 上方输入框填写要查词库的词条，左侧文本区填写要分词的小段文本' + sLineBreak +
+    '· 点击“查询并分词”同时显示词库命中情况与分词明细' + sLineBreak +
+    '· 词条类别包括通用词、中文人名、古代人名、日文名、外文译名、姓氏';
+  FHost.BtnPrimary.OnClick := BtnQuery_;
+  FHost.OnShow := FormShow_;
+  SetFooter(FHost.LblFooter, '就绪');
+end;
+
+destructor TZCLexiconInspectForm.Destroy;
+begin
+  FEngine.Free;
+  inherited Destroy;
 end;
 
 end.

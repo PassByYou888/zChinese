@@ -1,7 +1,10 @@
 program _005_ZC_KeywordFinder;
 
 {
-  ZChinese 005 文档关键词定位 - ZChinese Lazarus/FPC demo.
+  ZChinese demo 005 - keyword finder.
+
+  The window layout lives in the shared Lazarus form designer file
+  ..\Common\ZCDemo.HostForm.lfm; this unit only binds captions and behaviour.
 
   Command line:
     --shot=<file.png>   render the populated window to a PNG and exit
@@ -17,16 +20,19 @@ program _005_ZC_KeywordFinder;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  ZC_KeywordFinderForm;
+  ZCDemo.HostForm, ZC_KeywordFinderForm;
 
 var
-  AppForm: TZCKeywordFinderForm;
+  AppHost: TZCDemoHostForm;
+  AppLogic: TZCKeywordFinderForm;
 
 begin
-  RequireDerivedFormResource := False;
+  RequireDerivedFormResource := True;
   Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'ZChinese 005 文档关键词定位';
-  Application.CreateForm(TZCKeywordFinderForm, AppForm);
+  Application.CreateForm(TZCDemoHostForm, AppHost);
+  AppLogic := TZCKeywordFinderForm.Create(AppHost);
   Application.Run;
+  AppLogic.Free;
 end.

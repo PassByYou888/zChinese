@@ -1,7 +1,10 @@
 program _002_ZC_NameSpotter;
 
 {
-  ZChinese 002 姓名识别台 - ZChinese Lazarus/FPC demo.
+  ZChinese demo 002 - name spotter.
+
+  The window layout lives in the shared Lazarus form designer file
+  ..\Common\ZCDemo.HostForm.lfm; this unit only binds captions and behaviour.
 
   Command line:
     --shot=<file.png>   render the populated window to a PNG and exit
@@ -17,16 +20,19 @@ program _002_ZC_NameSpotter;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  ZC_NameSpotterForm;
+  ZCDemo.HostForm, ZC_NameSpotterForm;
 
 var
-  AppForm: TZCNameSpotterForm;
+  AppHost: TZCDemoHostForm;
+  AppLogic: TZCNameSpotterForm;
 
 begin
-  RequireDerivedFormResource := False;
+  RequireDerivedFormResource := True;
   Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'ZChinese 002 姓名识别台';
-  Application.CreateForm(TZCNameSpotterForm, AppForm);
+  Application.CreateForm(TZCDemoHostForm, AppHost);
+  AppLogic := TZCNameSpotterForm.Create(AppHost);
   Application.Run;
+  AppLogic.Free;
 end.

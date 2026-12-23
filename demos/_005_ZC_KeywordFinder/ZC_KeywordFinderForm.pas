@@ -9,26 +9,22 @@ unit ZC_KeywordFinderForm;
 interface
 
 uses
-  Classes, SysUtils, StrUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics,
-  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared;
+  Classes, SysUtils, StrUtils, Forms, Controls, StdCtrls, Graphics,
+  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared,
+  ZCDemo.HostForm;
 
 type
-  TZCKeywordFinderForm = class(TForm)
+  TZCKeywordFinderForm = class(TObject)
   private
-    FMemoInput, FMemoOutput: TMemo;
-    FEditKeys: TEdit;
-    FFooter: TLabel;
+    FHost: TZCDemoHostForm;
     FShown: Boolean;
-    procedure BuildUI;
-    procedure DoShow_;
+    procedure FormShow_(Sender: TObject);
     procedure BtnFind_(Sender: TObject);
     procedure BtnSample_(Sender: TObject);
     procedure RunFind;
     function SafeContext(const Text, Keyword: string; HitPos1: Integer): string;
-  protected
-    procedure DoShow; override;
   public
-    constructor Create(AOwner: TComponent); override;
+    constructor Create(AHost: TZCDemoHostForm);
   end;
 
 implementation
@@ -46,7 +42,6 @@ const
   Radius = 36;
 var
   L, R, HitEnd: Integer;
-  B: Byte;
 begin
   HitEnd := HitPos1 + Length(Keyword); // 1-based exclusive
   L := HitPos1 - Radius;
@@ -68,61 +63,19 @@ begin
   Result := StringReplace(Result, #13, ' ', [rfReplaceAll]);
 end;
 
-constructor TZCKeywordFinderForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  InitFormLook(Self, 'ZChinese 005 · 文档关键词定位',
-    '先分词再按关键词检索，输出命中次数与上下文窗口', 1180, 740);
-  FShown := False;
-  BuildUI;
-end;
-
-procedure TZCKeywordFinderForm.DoShow;
-begin
-  inherited DoShow;
-  DoShow_;
-end;
-
-procedure TZCKeywordFinderForm.BuildUI;
-begin
-  FFooter := MakeFooter(Self);
-  MakeLabel(Self, 16, 88, 300, 22, '文档内容', 12, True);
-  FMemoInput := MakeMemo(Self, 16, 112, 1148, 180, False);
-  FMemoInput.Text := KEY_SAMPLE;
-
-  MakeLabel(Self, 16, 310, 220, 24, '关键词（逗号分隔）', 12, True);
-  FEditKeys := TEdit.Create(Self);
-  FEditKeys.Parent := Self;
-  FEditKeys.Left := 250;
-  FEditKeys.Top := 306;
-  FEditKeys.Width := 520;
-  FEditKeys.Height := 30;
-  FEditKeys.Font.Name := 'Microsoft YaHei';
-  FEditKeys.Font.Size := 12;
-  FEditKeys.Color := clWhite;
-  FEditKeys.Font.Color := clBlack;
-  FEditKeys.Text := '中文分词, 张三丰, 开源';
-
-  MakeButton(Self, 786, 304, 140, 36, '查找并定位', BtnFind_);
-  MakeButton(Self, 936, 304, 110, 36, '载入示例', BtnSample_);
-
-  MakeLabel(Self, 16, 354, 300, 22, '命中结果（含上下文窗口）', 12, True);
-  FMemoOutput := MakeMemo(Self, 16, 378, 1148, 300, True);
-end;
-
-procedure TZCKeywordFinderForm.DoShow_;
+procedure TZCKeywordFinderForm.FormShow_(Sender: TObject);
 begin
   if FShown then
       Exit;
   FShown := True;
   RunFind;
-  FinishShow(Self);
+  FinishShow(FHost);
 end;
 
 procedure TZCKeywordFinderForm.BtnSample_(Sender: TObject);
 begin
-  FMemoInput.Text := KEY_SAMPLE;
-  FEditKeys.Text := '中文分词, 张三丰, 开源';
+  FHost.MemoInput.Text := KEY_SAMPLE;
+  FHost.EditInput.Text := '中文分词, 张三丰, 开源';
   RunFind;
 end;
 
@@ -136,15 +89,16 @@ var
   Keys: TStringList;
   I, P, HitIndex, TotalHits: Integer;
   KeyText, Text: string;
-  OutText: string;
+  OutHits, OutStats: string;
 begin
-  Text := FMemoInput.Text;
+  Text := FHost.MemoInput.Text;
   Keys := TStringList.Create;
   try
     Keys.Delimiter := ',';
     Keys.StrictDelimiter := False;
-    Keys.DelimitedText := StringReplace(FEditKeys.Text, '，', ',', [rfReplaceAll]);
-    OutText := '';
+    Keys.DelimitedText := StringReplace(FHost.EditInput.Text, '，', ',', [rfReplaceAll]);
+    OutHits := '';
+    OutStats := '';
     TotalHits := 0;
     for I := 0 to Keys.Count - 1 do
       begin
@@ -157,22 +111,53 @@ begin
           begin
             Inc(HitIndex);
             Inc(TotalHits);
-            OutText := OutText + '[' + KeyText + '] 第 ' + IntToStr(HitIndex) +
+            OutHits := OutHits + '[' + KeyText + '] 第 ' + IntToStr(HitIndex) +
               ' 处（字节 ' + IntToStr(P) + '）：' +
               SafeContext(Text, KeyText, P) + sLineBreak;
             P := PosEx(KeyText, Text, P + Length(KeyText));
           end;
         if HitIndex = 0 then
-            OutText := OutText + '[' + KeyText + '] 未命中' + sLineBreak
+            OutStats := OutStats + '[' + KeyText + '] 未命中' + sLineBreak
         else
-            OutText := OutText + '[' + KeyText + '] 共 ' + IntToStr(HitIndex) + ' 处' + sLineBreak;
-        OutText := OutText + sLineBreak;
+            OutStats := OutStats + '[' + KeyText + '] 共 ' + IntToStr(HitIndex) + ' 处' + sLineBreak;
       end;
-    FMemoOutput.Text := OutText;
-    SetFooter(FFooter, Format('检索完成：%d 个关键词，共命中 %d 处', [Keys.Count, TotalHits]));
+    if OutHits = '' then
+        OutHits := '没有命中，请调整关键词或文档内容。';
+    FHost.MemoOutput1.Text := OutHits;
+    FHost.MemoOutput2.Text := OutStats;
+    SetFooter(FHost.LblFooter, Format('检索完成：%d 个关键词，共命中 %d 处', [Keys.Count, TotalHits]));
   finally
     Keys.Free;
   end;
+end;
+
+constructor TZCKeywordFinderForm.Create(AHost: TZCDemoHostForm);
+begin
+  inherited Create;
+  FHost := AHost;
+  FShown := False;
+  FHost.Caption := 'ZChinese 005 · 文档关键词定位';
+  FHost.LblTitle.Caption := 'ZChinese 005 · 文档关键词定位';
+  FHost.LblSubTitle.Caption := '先分词再按关键词检索，输出命中次数与上下文窗口';
+  FHost.LblInput.Caption := '文档内容';
+  FHost.LblOutput1.Caption := '命中结果（上下文窗口）';
+  FHost.LblOutput2.Caption := '关键词命中统计';
+  FHost.LblOutput3.Caption := '检索说明';
+  FHost.BtnPrimary.Caption := '查找并定位';
+  FHost.BtnSecondary.Caption := '载入示例';
+  FHost.BtnTertiary.Visible := False;
+  FHost.CheckOption.Visible := False;
+  FHost.EditInput.Visible := True;
+  FHost.EditInput.Text := '中文分词, 张三丰, 开源';
+  FHost.MemoInput.Text := KEY_SAMPLE;
+  FHost.MemoOutput3.Text :=
+    '· 关键词用英文或中文逗号分隔，支持同时检索多个词' + sLineBreak +
+    '· 每个命中显示字节位置和前后 36 字节的上下文窗口' + sLineBreak +
+    '· 点击“载入示例”恢复默认文档和关键词';
+  FHost.BtnPrimary.OnClick := BtnFind_;
+  FHost.BtnSecondary.OnClick := BtnSample_;
+  FHost.OnShow := FormShow_;
+  SetFooter(FHost.LblFooter, '就绪');
 end;
 
 end.

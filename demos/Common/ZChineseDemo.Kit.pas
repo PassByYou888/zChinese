@@ -28,7 +28,7 @@ interface
 
 uses
   SysUtils, Classes, Forms, Controls, StdCtrls, ExtCtrls, ComCtrls, Grids,
-  Graphics, Dialogs, LCLType;
+  Graphics, Dialogs, LCLType, LazUTF8;
 
 { ---------------------------------------------------------------- paths --- }
 
@@ -298,6 +298,41 @@ var
   Tmp: Graphics.TBitmap;
   Bod: TStringList;
   LineH, Y, I: Integer;
+
+  procedure DrawWrapped(const S: string);
+  var
+    Cur, Ch: string;
+    N, K: Integer;
+  begin
+    if S = '' then
+      begin
+        Inc(Y, LineH);
+        Exit;
+      end;
+    Cur := '';
+    N := UTF8Length(S);
+    for K := 1 to N do
+      begin
+        Ch := UTF8Copy(S, K, 1);
+        if (Cur <> '') and (Tmp.Canvas.TextWidth(Cur + Ch) > Tmp.Width - 8) then
+          begin
+            if Y + LineH > Tmp.Height then
+                Exit;
+            Tmp.Canvas.TextOut(3, Y, Cur);
+            Inc(Y, LineH);
+            Cur := '';
+          end;
+        Cur := Cur + Ch;
+      end;
+    if Cur <> '' then
+      begin
+        if Y + LineH > Tmp.Height then
+            Exit;
+        Tmp.Canvas.TextOut(3, Y, Cur);
+        Inc(Y, LineH);
+      end;
+  end;
+
 begin
   Tmp := Graphics.TBitmap.Create;
   Bod := TStringList.Create;
@@ -305,7 +340,7 @@ begin
     Tmp.PixelFormat := pf24bit;
     Tmp.Width := Max(1, AW);
     Tmp.Height := Max(1, AH);
-    Tmp.Canvas.Brush.Color := AEdit.Color;
+    Tmp.Canvas.Brush.Color := clWhite;
     Tmp.Canvas.FillRect(0, 0, Tmp.Width, Tmp.Height);
     Tmp.Canvas.Font.Assign(AEdit.Font);
     Tmp.Canvas.Brush.Style := bsClear;
@@ -317,8 +352,7 @@ begin
       begin
         if Y + LineH > Tmp.Height then
             Break;
-        Tmp.Canvas.TextOut(3, Y, Bod[I]);
-        Inc(Y, LineH);
+        DrawWrapped(Bod[I]);
       end;
     _BitBlt(ADC, 0, 0, Tmp.Width, Tmp.Height, PtrUInt(Tmp.Canvas.Handle), 0, 0, ROP_SRCCOPY);
   finally
@@ -340,7 +374,7 @@ begin
     Tmp.PixelFormat := pf24bit;
     Tmp.Width := AWidth;
     Tmp.Height := AHeight;
-    Tmp.Canvas.Brush.Color := AColor;
+    Tmp.Canvas.Brush.Color := ColorToRGB(AColor);
     Tmp.Canvas.FillRect(0, 0, AWidth, AHeight);
     _BitBlt(ADC, 0, 0, AWidth, AHeight, PtrUInt(Tmp.Canvas.Handle), 0, 0, ROP_SRCCOPY);
   finally
@@ -353,6 +387,7 @@ var
   I: Integer;
   C: TControl;
   W: TWinControl;
+  Bg: TColor;
   {$IFDEF MSWINDOWS}
   MemDC, BmpObj: PtrUInt;
   {$ENDIF}
@@ -362,6 +397,16 @@ begin
       C := AControl.Controls[I];
       if not C.Visible then
           Continue;
+      if C is TLabel then
+        begin
+          { TLabel is a graphic control, so it is not part of the windowed
+            control tree painted below. Draw its caption on the offscreen
+            canvas so labels streamed from a .lfm show up in the capture. }
+          ACanvas.Brush.Style := bsClear;
+          ACanvas.Font.Assign(TLabel(C).Font);
+          ACanvas.TextOut(Ox + C.Left, Oy + C.Top, TLabel(C).Caption);
+          Continue;
+        end;
       if not (C is TWinControl) then
           Continue;
       W := TWinControl(C);
@@ -376,7 +421,10 @@ begin
           { paint the control's own colour first: WM_PRINT returns a partially
             painted DC for wide controls on this host, so the unpainted rest would
             otherwise read as white and look like a hole in the layout }
-          Fill_Compat_DC_(MemDC, W.Width, W.Height, W.Color);
+          Bg := W.Color;
+          if W is TCustomEdit then
+              Bg := clWhite;
+          Fill_Compat_DC_(MemDC, W.Width, W.Height, Bg);
           try
             if W is TCustomEdit then
               begin
@@ -392,6 +440,15 @@ begin
           end;
           _BitBlt(PtrUInt(ACanvas.Handle), Ox + C.Left, Oy + C.Top, W.Width, W.Height,
             MemDC, 0, 0, ROP_SRCCOPY);
+          if W is TCustomEdit then
+            begin
+              { Print_Edit_Text_ redraws the whole client area, so restore the
+                sunken frame that the real memo/edit shows on screen. }
+              ACanvas.Brush.Style := bsClear;
+              ACanvas.Pen.Color := clGray;
+              ACanvas.Rectangle(Ox + C.Left, Oy + C.Top, Ox + C.Left + W.Width,
+                Oy + C.Top + W.Height);
+            end;
         finally
           Free_Compat_DC_(MemDC, BmpObj);
         end;
@@ -617,11 +674,8 @@ begin
     Bmp.Height := AForm.Height;
     Bmp.Canvas.Brush.Color := AForm.Color;
     Bmp.Canvas.FillRect(0, 0, Bmp.Width, Bmp.Height);
-    try
-      AForm.PaintTo(Bmp.Canvas, 0, 0);
-    except
-      // the fill above is still better than no file at all
-    end;
+    { Paint only the client control tree: AForm.PaintTo draws the window title
+      bar at the top, which would cover the first rows of the .lfm layout. }
     Paint_Tree_(AForm, Bmp.Canvas, 0, 0);
     Result := SaveBitmapPng(Bmp, FileName);
   finally

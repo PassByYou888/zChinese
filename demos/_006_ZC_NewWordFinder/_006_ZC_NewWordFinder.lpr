@@ -1,7 +1,10 @@
 program _006_ZC_NewWordFinder;
 
 {
-  ZChinese 006 新词候选发现 - ZChinese Lazarus/FPC demo.
+  ZChinese demo 006 - new word finder.
+
+  The window layout lives in the shared Lazarus form designer file
+  ..\Common\ZCDemo.HostForm.lfm; this unit only binds captions and behaviour.
 
   Command line:
     --shot=<file.png>   render the populated window to a PNG and exit
@@ -17,16 +20,19 @@ program _006_ZC_NewWordFinder;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  ZC_NewWordFinderForm;
+  ZCDemo.HostForm, ZC_NewWordFinderForm;
 
 var
-  AppForm: TZCNewWordFinderForm;
+  AppHost: TZCDemoHostForm;
+  AppLogic: TZCNewWordFinderForm;
 
 begin
-  RequireDerivedFormResource := False;
+  RequireDerivedFormResource := True;
   Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'ZChinese 006 新词候选发现';
-  Application.CreateForm(TZCNewWordFinderForm, AppForm);
+  Application.CreateForm(TZCDemoHostForm, AppHost);
+  AppLogic := TZCNewWordFinderForm.Create(AppHost);
   Application.Run;
+  AppLogic.Free;
 end.

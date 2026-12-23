@@ -3,8 +3,8 @@ program _001_ZC_SegmentDesk;
 {
   ZChinese demo 001 - segmentation desk.
 
-  Type or paste text, press "开始分词" and inspect both the slash-separated
-  segmentation and the per-token details (kind, frequency, name heuristic).
+  The window layout lives in the shared Lazarus form designer file
+  ..\Common\ZCDemo.HostForm.lfm; this unit only binds captions and behaviour.
 
   Command line:
     --shot=<file.png>   render the populated window to a PNG and exit
@@ -20,16 +20,19 @@ program _001_ZC_SegmentDesk;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  ZC_SegmentDeskForm;
+  ZCDemo.HostForm, ZC_SegmentDeskForm;
 
 var
-  AppForm: TZCSegmentDeskForm;
+  AppHost: TZCDemoHostForm;
+  AppLogic: TZCSegmentDeskForm;
 
 begin
-  RequireDerivedFormResource := False;
+  RequireDerivedFormResource := True;
   Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'ZChinese 001 分词工作台';
-  Application.CreateForm(TZCSegmentDeskForm, AppForm);
+  Application.CreateForm(TZCDemoHostForm, AppHost);
+  AppLogic := TZCSegmentDeskForm.Create(AppHost);
   Application.Run;
+  AppLogic.Free;
 end.

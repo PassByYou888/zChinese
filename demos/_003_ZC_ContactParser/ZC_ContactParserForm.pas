@@ -9,27 +9,24 @@ unit ZC_ContactParserForm;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics,
-  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared;
+  Classes, SysUtils, Forms, Controls, StdCtrls, Graphics,
+  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared,
+  ZCDemo.HostForm;
 
 type
-  TZCContactParserForm = class(TForm)
+  TZCContactParserForm = class(TObject)
   private
-    FMemoInput, FMemoOutput: TMemo;
-    FFooter: TLabel;
+    FHost: TZCDemoHostForm;
     FEngine: TZChineseEngine;
     FErr: string;
     FShown: Boolean;
-    procedure BuildUI;
-    procedure DoShow_;
+    procedure FormShow_(Sender: TObject);
     procedure BtnParse_(Sender: TObject);
     procedure BtnSample_(Sender: TObject);
     procedure RunParse;
     function ParseLine(const Line: string; out Name, Phone, Addr: string): Boolean;
-  protected
-    procedure DoShow; override;
   public
-    constructor Create(AOwner: TComponent); override;
+    constructor Create(AHost: TZCDemoHostForm);
     destructor Destroy; override;
   end;
 
@@ -136,57 +133,22 @@ begin
   Result := (Name <> '') or (Phone <> '') or (Addr <> '');
 end;
 
-constructor TZCContactParserForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  InitFormLook(Self, 'ZChinese 003 · 联系人信息拆分',
-    '用分词 + 姓名识别从杂乱的收货信息中拆出姓名、电话、地址', 1180, 980);
-  FShown := False;
-  BuildUI;
-end;
-
-destructor TZCContactParserForm.Destroy;
-begin
-  FEngine.Free;
-  inherited Destroy;
-end;
-
-procedure TZCContactParserForm.DoShow;
-begin
-  inherited DoShow;
-  DoShow_;
-end;
-
-procedure TZCContactParserForm.BuildUI;
-begin
-  FFooter := MakeFooter(Self);
-  MakeLabel(Self, 16, 88, 300, 22, '输入文本（每行一条联系人信息）', 12, True);
-  FMemoInput := MakeMemo(Self, 16, 112, 1148, 190, False);
-  FMemoInput.Text := CONTACT_SAMPLE;
-
-  MakeButton(Self, 16, 314, 150, 36, '拆分联系人信息', BtnParse_);
-  MakeButton(Self, 176, 314, 110, 36, '载入示例', BtnSample_);
-
-  MakeLabel(Self, 16, 364, 400, 22, '解析结果', 12, True);
-  FMemoOutput := MakeMemo(Self, 16, 388, 1148, 550, True);
-end;
-
-procedure TZCContactParserForm.DoShow_;
+procedure TZCContactParserForm.FormShow_(Sender: TObject);
 begin
   if FShown then
       Exit;
   FShown := True;
   FEngine := NewEngine(FErr);
   if FEngine = nil then
-      FMemoOutput.Text := '无法加载词库：' + FErr
+      FHost.MemoOutput1.Text := '无法加载词库：' + FErr
   else
       RunParse;
-  FinishShow(Self);
+  FinishShow(FHost);
 end;
 
 procedure TZCContactParserForm.BtnSample_(Sender: TObject);
 begin
-  FMemoInput.Text := CONTACT_SAMPLE;
+  FHost.MemoInput.Text := CONTACT_SAMPLE;
   RunParse;
 end;
 
@@ -200,12 +162,13 @@ var
   Lines: TStringList;
   I, OkCount: Integer;
   Line, Name, Phone, Addr: string;
-  OutText: string;
+  Out1, Out2: string;
 begin
   Lines := TStringList.Create;
   try
-    Lines.Text := FMemoInput.Text;
-    OutText := '';
+    Lines.Text := FHost.MemoInput.Text;
+    Out1 := '';
+    Out2 := '';
     OkCount := 0;
     for I := 0 to Lines.Count - 1 do
       begin
@@ -215,27 +178,80 @@ begin
         if ParseLine(Line, Name, Phone, Addr) then
           begin
             Inc(OkCount);
-            OutText := OutText + '【第 ' + IntToStr(OkCount) + ' 条】' + sLineBreak;
-            if Name <> '' then
-                OutText := OutText + '  姓名：' + Name + sLineBreak
+            if OkCount <= 2 then
+              begin
+                Out1 := Out1 + '【第 ' + IntToStr(OkCount) + ' 条】' + sLineBreak;
+                if Name <> '' then
+                    Out1 := Out1 + '  姓名：' + Name + sLineBreak
+                else
+                    Out1 := Out1 + '  姓名：（未识别）' + sLineBreak;
+                if Phone <> '' then
+                    Out1 := Out1 + '  电话：' + Phone + sLineBreak
+                else
+                    Out1 := Out1 + '  电话：（未识别）' + sLineBreak;
+                if Addr <> '' then
+                    Out1 := Out1 + '  地址：' + Addr + sLineBreak
+                else
+                    Out1 := Out1 + '  地址：（未识别）' + sLineBreak;
+                Out1 := Out1 + sLineBreak;
+              end
             else
-                OutText := OutText + '  姓名：（未识别）' + sLineBreak;
-            if Phone <> '' then
-                OutText := OutText + '  电话：' + Phone + sLineBreak
-            else
-                OutText := OutText + '  电话：（未识别）' + sLineBreak;
-            if Addr <> '' then
-                OutText := OutText + '  地址：' + Addr + sLineBreak
-            else
-                OutText := OutText + '  地址：（未识别）' + sLineBreak;
-            OutText := OutText + sLineBreak;
+              begin
+                Out2 := Out2 + '【第 ' + IntToStr(OkCount) + ' 条】' + sLineBreak;
+                if Name <> '' then
+                    Out2 := Out2 + '  姓名：' + Name + sLineBreak
+                else
+                    Out2 := Out2 + '  姓名：（未识别）' + sLineBreak;
+                if Phone <> '' then
+                    Out2 := Out2 + '  电话：' + Phone + sLineBreak
+                else
+                    Out2 := Out2 + '  电话：（未识别）' + sLineBreak;
+                if Addr <> '' then
+                    Out2 := Out2 + '  地址：' + Addr + sLineBreak
+                else
+                    Out2 := Out2 + '  地址：（未识别）' + sLineBreak;
+                Out2 := Out2 + sLineBreak;
+              end;
           end;
       end;
-    FMemoOutput.Text := OutText;
-    SetFooter(FFooter, Format('解析完成：共 %d 条联系人信息', [OkCount]));
+    FHost.MemoOutput1.Text := Out1;
+    FHost.MemoOutput2.Text := Out2;
+    FHost.MemoOutput3.Text := Format('共解析 %d 条联系人信息；每条提取姓名、电话、地址三个字段。', [OkCount]);
+    SetFooter(FHost.LblFooter, Format('解析完成：共 %d 条联系人信息', [OkCount]));
   finally
     Lines.Free;
   end;
+end;
+
+constructor TZCContactParserForm.Create(AHost: TZCDemoHostForm);
+begin
+  inherited Create;
+  FHost := AHost;
+  FShown := False;
+  FHost.Caption := 'ZChinese 003 · 联系人信息拆分';
+  FHost.LblTitle.Caption := 'ZChinese 003 · 联系人信息拆分';
+  FHost.LblSubTitle.Caption := '用分词 + 姓名识别从杂乱的收货信息中拆出姓名、电话、地址';
+  FHost.LblInput.Caption := '输入文本（每行一条联系人信息）';
+  FHost.LblOutput1.Caption := '解析结果（第 1-2 条）';
+  FHost.LblOutput2.Caption := '解析结果（第 3 条起）';
+  FHost.LblOutput3.Caption := '解析摘要';
+  FHost.BtnPrimary.Caption := '拆分联系人信息';
+  FHost.BtnSecondary.Caption := '载入示例';
+  FHost.BtnTertiary.Visible := False;
+  FHost.CheckOption.Visible := False;
+  FHost.EditInput.Visible := False;
+  FHost.MemoInput.Text := CONTACT_SAMPLE;
+  FHost.MemoOutput3.Text := '每行一条联系人信息，自动识别姓名、电话和地址。';
+  FHost.BtnPrimary.OnClick := BtnParse_;
+  FHost.BtnSecondary.OnClick := BtnSample_;
+  FHost.OnShow := FormShow_;
+  SetFooter(FHost.LblFooter, '就绪');
+end;
+
+destructor TZCContactParserForm.Destroy;
+begin
+  FEngine.Free;
+  inherited Destroy;
 end;
 
 end.

@@ -1,9 +1,10 @@
 unit ZCDemo.Shared;
 
 {
-  Shared UI and engine helpers for the ZChinese Lazarus demos.
-  All demo forms are built in code so each demo stays a single .pas file plus
-  its .lpr project file.
+  Shared helpers for the ZChinese Lazarus demos.
+  Every window is the single form designed in the Lazarus IDE Form Designer
+  (ZCDemo.HostForm.lfm); demo units only bind captions and behaviour to the
+  existing controls. There is no control creation or layout code here.
 }
 
 {$IFDEF FPC}
@@ -15,8 +16,8 @@ unit ZCDemo.Shared;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics, Dialogs,
-  LCLType, ZChineseDemo.Kit, ZChinese, ZChinese.Types, ZChinese.Segmenter;
+  Classes, SysUtils, Forms, Controls, StdCtrls, Graphics, ZChineseDemo.Kit,
+  ZChinese, ZChinese.Types, ZChinese.Segmenter;
 
 const
   SAMPLE_NEWS =
@@ -31,21 +32,13 @@ function DemoArgValue(const Key: string): string;
 function TokensToWrapped(const Tokens: TZCTokenArray; const Sep: string; MaxChars: Integer): string;
 function DemoRootDir: string;
 function DemoDictDir: string;
-procedure InitFormLook(AForm: TForm; const Title, SubTitle: string; AWidth, AHeight: Integer);
-function MakeHeader(AForm: TForm; const Title, SubTitle: string): TPanel;
-function MakeMemo(AForm: TForm; Left, Top, Width, Height: Integer; ReadOnlyMode: Boolean): TMemo;
-function MakeButton(AForm: TForm; Left, Top, Width, Height: Integer; const Caption: string; OnClick: TNotifyEvent): TButton;
-function MakeLabel(AForm: TForm; Left, Top, Width, Height: Integer; const Caption: string; FontSize: Integer = 12; Bold: Boolean = False): TLabel;
-function MakeFooter(AForm: TForm): TLabel;
 procedure SetFooter(Label_: TLabel; const Text: string);
 function NewEngine(out ErrMsg: string): TZChineseEngine;
 procedure FinishShow(AForm: TForm);
+function RelativeToRoot(const Path: string): string;
 function ColorRGB(R, G, B: Byte): TColor;
 
 implementation
-
-uses
-  Math;
 
 function ColorRGB(R, G, B: Byte): TColor;
 begin
@@ -98,147 +91,11 @@ begin
   Result := DemoRootDir + '\dict';
 end;
 
-procedure InitFormLook(AForm: TForm; const Title, SubTitle: string; AWidth, AHeight: Integer);
+function RelativeToRoot(const Path: string): string;
 begin
-  AForm.Caption := Title;
-  AForm.Width := AWidth;
-  AForm.Height := AHeight;
-  AForm.Position := poScreenCenter;
-  AForm.BorderStyle := bsSizeable;
-  AForm.Color := ColorRGB(245, 247, 250);
-  AForm.Font.Name := 'Microsoft YaHei';
-  AForm.Font.Size := 12;
-  AForm.ShowHint := True;
-  MakeHeader(AForm, Title, SubTitle);
-end;
-
-function MakeHeader(AForm: TForm; const Title, SubTitle: string): TPanel;
-var
-  P: TPanel;
-  L1, L2: TLabel;
-begin
-  P := TPanel.Create(AForm);
-  P.Parent := AForm;
-  P.Left := 0;
-  P.Top := 0;
-  P.Width := AForm.ClientWidth;
-  P.Height := 76;
-  P.Align := alTop;
-  P.Color := ColorRGB(27, 61, 105);
-  P.ParentBackground := False;
-  P.BevelOuter := bvNone;
-
-  L1 := TLabel.Create(AForm);
-  L1.Parent := P;
-  L1.Left := 20;
-  L1.Top := 10;
-  L1.AutoSize := True;
-  L1.Caption := Title;
-  L1.Font.Name := 'Microsoft YaHei';
-  L1.Font.Size := 18;
-  L1.Font.Style := [fsBold];
-  L1.Font.Color := clWhite;
-
-  L2 := TLabel.Create(AForm);
-  L2.Parent := P;
-  L2.Left := 20;
-  L2.Top := 45;
-  L2.AutoSize := True;
-  L2.Caption := SubTitle;
-  L2.Font.Name := 'Microsoft YaHei';
-  L2.Font.Size := 11;
-  L2.Font.Color := ColorRGB(208, 224, 242);
-  Result := P;
-end;
-
-function MakeMemo(AForm: TForm; Left, Top, Width, Height: Integer; ReadOnlyMode: Boolean): TMemo;
-begin
-  Result := TMemo.Create(AForm);
-  Result.Parent := AForm;
-  Result.Left := Left;
-  Result.Top := Top;
-  Result.Width := Width;
-  Result.Height := Height;
-  Result.Anchors := [akLeft, akTop, akRight, akBottom];
-  Result.Font.Name := 'Microsoft YaHei';
-  Result.Font.Size := 12;
-  Result.ReadOnly := ReadOnlyMode;
-  Result.ScrollBars := ssVertical;
-  Result.Color := clWhite;
-  Result.Font.Color := clBlack;
-  Result.WordWrap := True;
-  Result.BorderStyle := bsSingle;
-end;
-
-function MakeButton(AForm: TForm; Left, Top, Width, Height: Integer; const Caption: string; OnClick: TNotifyEvent): TButton;
-begin
-  Result := TButton.Create(AForm);
-  Result.Parent := AForm;
-  Result.Left := Left;
-  Result.Top := Top;
-  Result.Width := Width;
-  Result.Height := Height;
-  Result.Anchors := [akLeft, akTop];
-  Result.Caption := Caption;
-  Result.Font.Name := 'Microsoft YaHei';
-  Result.Font.Size := 12;
-  Result.OnClick := OnClick;
-end;
-
-function MakeLabel(AForm: TForm; Left, Top, Width, Height: Integer; const Caption: string;
-  FontSize: Integer = 12; Bold: Boolean = False): TLabel;
-var
-  Box: TPanel;
-begin
-  // A direct TLabel child of a form is a graphic control and is not included
-  // in the offscreen form capture; placing it in a bevel-less panel makes the
-  // caption part of the windowed control tree.
-  Box := TPanel.Create(AForm);
-  Box.Parent := AForm;
-  Box.Left := Left;
-  Box.Top := Top;
-  Box.Width := Width;
-  Box.Height := Height;
-  Box.Anchors := [akLeft, akTop];
-  Box.Color := AForm.Color;
-  Box.ParentBackground := False;
-  Box.BevelOuter := bvNone;
-
-  Result := TLabel.Create(AForm);
-  Result.Parent := Box;
-  Result.Left := 0;
-  Result.Top := 0;
-  Result.Width := Width;
-  Result.Height := Height;
-  Result.Anchors := [akLeft, akTop];
-  Result.Caption := Caption;
-  Result.Font.Name := 'Microsoft YaHei';
-  Result.Font.Size := FontSize;
-  if Bold then
-      Result.Font.Style := [fsBold];
-  Result.Transparent := True;
-end;
-
-function MakeFooter(AForm: TForm): TLabel;
-var
-  P: TPanel;
-begin
-  P := TPanel.Create(AForm);
-  P.Parent := AForm;
-  P.Align := alBottom;
-  P.Height := 34;
-  P.Color := ColorRGB(232, 238, 246);
-  P.ParentBackground := False;
-  P.BevelOuter := bvNone;
-  Result := TLabel.Create(AForm);
-  Result.Parent := P;
-  Result.Align := alClient;
-  Result.Layout := tlCenter;
-  Result.Left := 12;
-  Result.Caption := '就绪';
-  Result.Font.Name := 'Microsoft YaHei';
-  Result.Font.Size := 11;
-  Result.Font.Color := ColorRGB(40, 60, 88);
+  Result := Path;
+  if Pos(DemoRootDir, Result) = 1 then
+      Result := '.' + Copy(Result, Length(DemoRootDir) + 1, MaxInt);
 end;
 
 procedure SetFooter(Label_: TLabel; const Text: string);

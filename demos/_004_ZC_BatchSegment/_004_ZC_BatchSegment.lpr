@@ -1,7 +1,10 @@
 program _004_ZC_BatchSegment;
 
 {
-  ZChinese 004 批量文本分词 - ZChinese Lazarus/FPC demo.
+  ZChinese demo 004 - batch segment.
+
+  The window layout lives in the shared Lazarus form designer file
+  ..\Common\ZCDemo.HostForm.lfm; this unit only binds captions and behaviour.
 
   Command line:
     --shot=<file.png>   render the populated window to a PNG and exit
@@ -17,16 +20,19 @@ program _004_ZC_BatchSegment;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  ZC_BatchSegmentForm;
+  ZCDemo.HostForm, ZC_BatchSegmentForm;
 
 var
-  AppForm: TZCBatchSegmentForm;
+  AppHost: TZCDemoHostForm;
+  AppLogic: TZCBatchSegmentForm;
 
 begin
-  RequireDerivedFormResource := False;
+  RequireDerivedFormResource := True;
   Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'ZChinese 004 批量文本分词';
-  Application.CreateForm(TZCBatchSegmentForm, AppForm);
+  Application.CreateForm(TZCDemoHostForm, AppHost);
+  AppLogic := TZCBatchSegmentForm.Create(AppHost);
   Application.Run;
+  AppLogic.Free;
 end.

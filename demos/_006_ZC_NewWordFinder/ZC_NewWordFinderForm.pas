@@ -9,8 +9,9 @@ unit ZC_NewWordFinderForm;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics,
-  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared;
+  Classes, SysUtils, Forms, Controls, StdCtrls, Graphics,
+  ZChinese, ZChinese.Types, ZChinese.Segmenter, ZChineseDemo.Kit, ZCDemo.Shared,
+  ZCDemo.HostForm;
 
 type
   TCandStat = record
@@ -18,26 +19,22 @@ type
     Count: Integer;
   end;
 
-  TZCNewWordFinderForm = class(TForm)
+  TZCNewWordFinderForm = class(TObject)
   private
-    FMemoInput, FMemoOutput: TMemo;
-    FFooter: TLabel;
+    FHost: TZCDemoHostForm;
     FEngine: TZChineseEngine;
     FErr: string;
     FShown: Boolean;
     FCands: array of TCandStat;
     FCandCount: Integer;
-    procedure BuildUI;
-    procedure DoShow_;
+    procedure FormShow_(Sender: TObject);
     procedure BtnScan_(Sender: TObject);
     procedure BtnExport_(Sender: TObject);
     procedure BtnSample_(Sender: TObject);
     procedure RunScan;
     procedure AddCand(const W: string);
-  protected
-    procedure DoShow; override;
   public
-    constructor Create(AOwner: TComponent); override;
+    constructor Create(AHost: TZCDemoHostForm);
     destructor Destroy; override;
   end;
 
@@ -51,54 +48,20 @@ const
     '用户可以在昶昀阁和翯鸣轩的示例中看到彧珩坊。'#13#10 +
     '这些词还没有进入词库，适合作为候选新词导入语料库。';
 
-constructor TZCNewWordFinderForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  InitFormLook(Self, 'ZChinese 006 · 新词候选发现',
-    '统计分词后连续未登录汉字串，帮助给词库补充新词条', 1180, 720);
-  FShown := False;
-  FCandCount := 0;
-  BuildUI;
-end;
-
-destructor TZCNewWordFinderForm.Destroy;
-begin
-  FEngine.Free;
-  inherited Destroy;
-end;
-
-procedure TZCNewWordFinderForm.DoShow;
-begin
-  inherited DoShow;
-  DoShow_;
-end;
-
-procedure TZCNewWordFinderForm.BuildUI;
-begin
-  FFooter := MakeFooter(Self);
-  MakeLabel(Self, 16, 88, 300, 22, '语料文本', 12, True);
-  FMemoInput := MakeMemo(Self, 16, 112, 560, 430, False);
-  FMemoInput.Text := NEWWORD_SAMPLE;
-
-  MakeButton(Self, 16, 556, 150, 36, '扫描新词候选', BtnScan_);
-  MakeButton(Self, 176, 556, 110, 36, '载入示例', BtnSample_);
-  MakeButton(Self, 296, 556, 130, 36, '导出 CSV', BtnExport_);
-
-  MakeLabel(Self, 600, 88, 400, 22, '候选新词（按出现次数排序）', 12, True);
-  FMemoOutput := MakeMemo(Self, 600, 112, 564, 540, True);
-end;
-
-procedure TZCNewWordFinderForm.DoShow_;
+procedure TZCNewWordFinderForm.FormShow_(Sender: TObject);
 begin
   if FShown then
       Exit;
   FShown := True;
   FEngine := NewEngine(FErr);
   if FEngine = nil then
-      FMemoOutput.Text := '无法加载词库：' + FErr
+    begin
+      FHost.MemoOutput1.Text := '无法加载词库：' + FErr;
+      SetFooter(FHost.LblFooter, '词库未加载');
+    end
   else
       RunScan;
-  FinishShow(Self);
+  FinishShow(FHost);
 end;
 
 procedure TZCNewWordFinderForm.AddCand(const W: string);
@@ -120,12 +83,17 @@ end;
 
 procedure TZCNewWordFinderForm.BtnSample_(Sender: TObject);
 begin
-  FMemoInput.Text := NEWWORD_SAMPLE;
+  FHost.MemoInput.Text := NEWWORD_SAMPLE;
   RunScan;
 end;
 
 procedure TZCNewWordFinderForm.BtnScan_(Sender: TObject);
 begin
+  if FEngine = nil then
+    begin
+      FHost.MemoOutput1.Text := '词库尚未加载：' + FErr;
+      Exit;
+    end;
   RunScan;
 end;
 
@@ -136,13 +104,16 @@ var
   OutPath: string;
 begin
   if FCandCount = 0 then
+    begin
+      SetFooter(FHost.LblFooter, '当前没有候选新词可导出');
       Exit;
+    end;
   Csv := 'word,count'#13#10;
   for I := 0 to FCandCount - 1 do
       Csv := Csv + FCands[I].Word + ',' + IntToStr(FCands[I].Count) + #13#10;
   OutPath := ExeSideFile('new_word_candidates.csv');
   SaveUtf8Text(OutPath, Csv);
-  SetFooter(FFooter, '已导出：' + OutPath);
+  SetFooter(FHost.LblFooter, '已导出：' + RelativeToRoot(OutPath));
 end;
 
 procedure TZCNewWordFinderForm.RunScan;
@@ -171,7 +142,7 @@ begin
   Opt := ZCDefaultOptions;
   Opt.NameRecognition := False;
   Opt.HeuristicNames := False;
-  Tokens := FEngine.Segment(FMemoInput.Text, Opt);
+  Tokens := FEngine.Segment(FHost.MemoInput.Text, Opt);
 
   FCandCount := 0;
   SetLength(FCands, 0);
@@ -208,16 +179,55 @@ begin
         end;
     end;
 
-  FMemoOutput.Text := Format('扫描完成：发现 %d 个候选新词，共 %d 次出现。' +
-    '（未登录汉字串 + 可选 1 个已知尾字，长度 >= 2）', [FCandCount, TotalOccurrences]) +
-    sLineBreak + sLineBreak;
+  FHost.MemoOutput2.Text := Format('扫描完成：发现 %d 个候选新词，共 %d 次出现。', [FCandCount, TotalOccurrences]) +
+    sLineBreak + '规则：未登录汉字串 + 可选 1 个已知尾字，长度 >= 2';
+  FHost.MemoOutput1.Text := '';
   for I := 0 to FCandCount - 1 do
     begin
       K := FCands[I].Count;
-      FMemoOutput.Text := FMemoOutput.Text + IntToStr(I + 1) + '. ' +
+      FHost.MemoOutput1.Text := FHost.MemoOutput1.Text + IntToStr(I + 1) + '. ' +
         FCands[I].Word + '   ' + IntToStr(K) + ' 次' + sLineBreak;
     end;
-  SetFooter(FFooter, Format('发现候选新词 %d 个；可导出 CSV 后加入 dict/lexicon.tsv', [FCandCount]));
+  if FHost.MemoOutput1.Text = '' then
+      FHost.MemoOutput1.Text := '没有发现候选新词。';
+  SetFooter(FHost.LblFooter, Format('发现候选新词 %d 个；可导出 CSV 后加入 dict/lexicon.tsv', [FCandCount]));
+end;
+
+constructor TZCNewWordFinderForm.Create(AHost: TZCDemoHostForm);
+begin
+  inherited Create;
+  FHost := AHost;
+  FShown := False;
+  FCandCount := 0;
+  FHost.Caption := 'ZChinese 006 · 新词候选发现';
+  FHost.LblTitle.Caption := 'ZChinese 006 · 新词候选发现';
+  FHost.LblSubTitle.Caption := '统计分词后连续未登录汉字串，帮助给词库补充新词条';
+  FHost.LblInput.Caption := '语料文本';
+  FHost.LblOutput1.Caption := '候选新词（按出现次数排序）';
+  FHost.LblOutput2.Caption := '扫描摘要';
+  FHost.LblOutput3.Caption := '导出说明';
+  FHost.BtnPrimary.Caption := '扫描新词候选';
+  FHost.BtnSecondary.Caption := '载入示例';
+  FHost.BtnTertiary.Caption := '导出 CSV';
+  FHost.BtnTertiary.Visible := True;
+  FHost.CheckOption.Visible := False;
+  FHost.EditInput.Visible := False;
+  FHost.MemoInput.Text := NEWWORD_SAMPLE;
+  FHost.MemoOutput3.Text :=
+    '· 点击“导出 CSV”将候选新词保存到程序旁的 new_word_candidates.csv' + sLineBreak +
+    '· 导出文件为 word,count 两列，可直接整理后并入词库' + sLineBreak +
+    '· “载入示例”会恢复默认语料并重新扫描';
+  FHost.BtnPrimary.OnClick := BtnScan_;
+  FHost.BtnSecondary.OnClick := BtnSample_;
+  FHost.BtnTertiary.OnClick := BtnExport_;
+  FHost.OnShow := FormShow_;
+  SetFooter(FHost.LblFooter, '就绪');
+end;
+
+destructor TZCNewWordFinderForm.Destroy;
+begin
+  FEngine.Free;
+  inherited Destroy;
 end;
 
 end.

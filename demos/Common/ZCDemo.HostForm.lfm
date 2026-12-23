@@ -1,0 +1,148 @@
+object ZCDemoHostForm: TZCDemoHostForm
+  Left = 351
+  Height = 720
+  Top = 250
+  Width = 1180
+  Caption = 'zChinese 2.0 演示'
+  ClientHeight = 720
+  ClientWidth = 1180
+  Color = clWhite
+  Font.CharSet = GB2312_CHARSET
+  Font.Height = -16
+  Font.Name = 'Microsoft YaHei UI'
+  Font.Pitch = fpVariable
+  Font.Quality = fqDraft
+  LCLVersion = '4.8.0.0'
+  object LblTitle: TLabel
+    Left = 16
+    Height = 21
+    Top = 12
+    Width = 132
+    Caption = 'zChinese 2.0 演示'
+  end
+  object LblSubTitle: TLabel
+    Left = 16
+    Height = 21
+    Top = 42
+    Width = 281
+    Caption = '单功能纯 Pascal 中文分词与姓名识别库'
+  end
+  object LblInput: TLabel
+    Left = 16
+    Height = 21
+    Top = 72
+    Width = 81
+    Caption = '输入 / 数据'
+  end
+  object LblOutput1: TLabel
+    Left = 596
+    Height = 21
+    Top = 72
+    Width = 46
+    Caption = '结果 1'
+  end
+  object LblOutput2: TLabel
+    Left = 16
+    Height = 21
+    Top = 364
+    Width = 97
+    Caption = '详情 / 模式 A'
+  end
+  object LblOutput3: TLabel
+    Left = 596
+    Height = 21
+    Top = 364
+    Width = 96
+    Caption = '说明 / 模式 B'
+  end
+  object LblFooter: TLabel
+    Left = 16
+    Height = 21
+    Top = 690
+    Width = 32
+    Caption = '就绪'
+  end
+  object MemoInput: TMemo
+    Left = 16
+    Height = 210
+    Top = 96
+    Width = 560
+    Lines.Strings = (
+      'MemoInput'
+    )
+    TabOrder = 0
+  end
+  object MemoOutput1: TMemo
+    Left = 596
+    Height = 210
+    Top = 96
+    Width = 568
+    Lines.Strings = (
+      'MemoOutput1'
+    )
+    ReadOnly = True
+    TabOrder = 1
+  end
+  object MemoOutput2: TMemo
+    Left = 16
+    Height = 288
+    Top = 388
+    Width = 560
+    Lines.Strings = (
+      'MemoOutput2'
+    )
+    ReadOnly = True
+    TabOrder = 2
+  end
+  object MemoOutput3: TMemo
+    Left = 596
+    Height = 288
+    Top = 388
+    Width = 568
+    Lines.Strings = (
+      'MemoOutput3'
+    )
+    ReadOnly = True
+    TabOrder = 3
+  end
+  object EditInput: TEdit
+    Left = 248
+    Height = 29
+    Top = 316
+    Width = 480
+    TabOrder = 4
+    Text = '关键词或查询词'
+  end
+  object CheckOption: TCheckBox
+    Left = 16
+    Height = 25
+    Top = 318
+    Width = 82
+    Caption = '识别选项'
+    TabOrder = 5
+  end
+  object BtnPrimary: TButton
+    Left = 748
+    Height = 36
+    Top = 312
+    Width = 130
+    Caption = '执行'
+    TabOrder = 6
+  end
+  object BtnSecondary: TButton
+    Left = 888
+    Height = 36
+    Top = 312
+    Width = 120
+    Caption = '载入示例'
+    TabOrder = 7
+  end
+  object BtnTertiary: TButton
+    Left = 1018
+    Height = 36
+    Top = 312
+    Width = 146
+    Caption = '导出'
+    TabOrder = 8
+  end
+end

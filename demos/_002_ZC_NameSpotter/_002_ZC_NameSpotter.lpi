@@ -38,6 +38,13 @@
         <Filename Value="../Common/ZChineseDemo.Kit.pas"/>
         <IsPartOfProject Value="False"/>
       </Unit>
+      <Unit>
+        <Filename Value="../Common/ZCDemo.HostForm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="ZCDemoHostForm"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
