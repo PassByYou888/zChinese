@@ -1,5 +1,8 @@
 # zChinese 2.0
 
+> **Z 系开源项目导航**：本项目属于 Z 系开源生态。项目入口 [zpascal.net/capability/zchinese.html](https://zpascal.net/capability/zchinese.html) · 能力与下载总览 [zpascal.net](https://zpascal.net/) · 桌面工作台 [Z-Studio](https://zpascal.net/zstudio.html) · 开源主页 [GitHub @PassByYou888](https://github.com/PassByYou888) · 问题反馈 [Issues](https://github.com/PassByYou888/zChinese/issues)
+
+
 > 中文版：[README.md](README.md) | English version: [README_en.md](README_en.md)
 
 **一个单功能的纯 Pascal 中文分词与姓名识别库：按词库切分中文文本，并标出中文名、古代人名、日文名与外文译名；兼容 FPC 与 Delphi 源码写法，Apache-2.0 许可证。**
@@ -164,6 +167,18 @@ lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
 008 分词模式对比：对比纯词典、词典加姓名词典、词典加姓名词典加姓氏启发式三种模式的切分差异。
 
 ![008 分词模式对比](demos/screenshots/008_mode_compare.jpg)
+
+## 授权与法律风险自评清单
+
+> 本清单为工程自评，不构成法律意见，也不构成权利无瑕疵担保；使用或分发前请阅读根 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `LICENSES/`。
+
+- **根许可**：Apache-2.0（见根目录 `LICENSE`）；第三方组件保留其原许可。
+- **源码再分发**：保留根 `LICENSE`、版权声明、源文件头归属与第三方许可提示；修改第三方文件须保留原声明并注明修改。
+- **二进制与模型分发**：随包附带本仓库的许可与第三方声明；若 Release 附件包含第三方库/模型，按上游要求附带其许可全文与归属。
+- **商业/闭源分发**：核对根许可与全部第三方许可的署名、源代码提供、专利及再分发义务。
+- **专利与标准**：如涉及编解码、算法、模型或行业标准，仓库许可不授予专利许可，商业分发前自行做 FTO/专利评估。
+- **无担保**：软件按“现状”提供，不附带适销性、特定用途适用性或不侵权担保，使用风险自担。
+- **结论**：如不能接受上述任一残余风险，请先替换相关组件、取得授权或停止使用/分发。
 
 ## 关于作者
 
