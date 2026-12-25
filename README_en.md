@@ -1,6 +1,8 @@
 # zChinese 2.0
 
-> English version: [README_en.md](README_en.md) | Chinese version: [README.md](README.md)
+> **Z-series open-source navigation**: this project is part of the Z-series open-source ecosystem. Project entry [zpascal.net/capability/zchinese.html](https://zpascal.net/capability/zchinese.html) · Capability and download overview [zpascal.net](https://zpascal.net/) · Desktop workbench [Z-Studio](https://zpascal.net/zstudio.html) · GitHub [@PassByYou888](https://github.com/PassByYou888) · Feedback [Issues](https://github.com/PassByYou888/zChinese/issues)
+
+> Chinese version: [README.md](README.md) | English version: [README_en.md](README_en.md)
 
 **A single-purpose pure Pascal Chinese word segmenter with personal-name recognition: split Chinese text with a lexicon and tag modern Chinese, ancient Chinese, Japanese and transliterated Western names; Delphi-compatible source style, Apache-2.0 license.**
 
