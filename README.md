@@ -2,7 +2,6 @@
 
 > **Z 系开源项目导航**：本项目属于 Z 系开源生态。项目入口 [zpascal.net/capability/zchinese.html](https://zpascal.net/capability/zchinese.html) · 能力与下载总览 [zpascal.net](https://zpascal.net/) · 桌面工作台 [Z-Studio](https://zpascal.net/zstudio.html) · 开源主页 [GitHub @PassByYou888](https://github.com/PassByYou888) · 问题反馈 [Issues](https://github.com/PassByYou888/zChinese/issues)
 
-
 > 中文版：[README.md](README.md) | English version: [README_en.md](README_en.md)
 
 **一个单功能的纯 Pascal 中文分词与姓名识别库：按词库切分中文文本，并标出中文名、古代人名、日文名与外文译名；兼容 FPC 与 Delphi 源码写法，Apache-2.0 许可证。**
