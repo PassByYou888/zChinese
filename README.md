@@ -183,3 +183,11 @@ lazbuild demos/_001_ZC_SegmentDesk/_001_ZC_SegmentDesk.lpi
 ## 关于作者
 
 老张（QQ: 600585），GitHub：[PassByYou888](https://github.com/PassByYou888)。始于对纯 Pascal 中文工具的热爱，欢迎 Issue 与 PR；采用前请自行编译验证，项目当前处于 2.0 重构后的持续维护状态。
+
+<!-- ZMODELS:START -->
+## 可用大模型（ModelScope PassByYou888）
+
+本项目的本地大模型由 [PassByYou888](https://www.modelscope.cn/organization/PassByYou888) 托管在 ModelScope，共 1 个适用模型；每个模型在本项目中的作用、原始发源地（上游）、许可与下载命令见 [MODELS.md](MODELS.md)，网站存档见 [zpascal.net/models.html](https://zpascal.net/models.html)。
+
+适用模型：`bge-large-zh-v1.5-gguf`
+<!-- ZMODELS:END -->
