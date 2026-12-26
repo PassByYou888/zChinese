@@ -1,6 +1,6 @@
 # zChinese 可用大模型（ModelScope PassByYou888）
 
-> 仓库：https://github.com/PassByYou888/zChinese ｜ 更新：2026-12-25 ｜ 适用模型：1 个
+> 仓库：https://github.com/PassByYou888/zChinese ｜ 更新：2026-12-26 ｜ 适用模型：1 个
 >
 > 本文件由 Z 系通用大模型库存档同一数据源（zmodels.json）生成。网站存档：https://zpascal.net/models.html ｜ ModelScope 总档案：https://www.modelscope.cn/datasets/PassByYou888/z-model-library-archive
 
