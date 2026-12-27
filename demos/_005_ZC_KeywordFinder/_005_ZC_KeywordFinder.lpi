@@ -9,7 +9,10 @@
       <Scaled Value="True"/>
       <ResourceType Value="res"/>
       <Icon Value="0"/>
-    </General>
+      <UseXPManifest Value="True"/>
+      <XPManifest>
+        <DpiAware Value="True/PM_V2"/>
+      </XPManifest></General>
     <BuildModes>
       <Item Name="Default" Default="True"/>
     </BuildModes>

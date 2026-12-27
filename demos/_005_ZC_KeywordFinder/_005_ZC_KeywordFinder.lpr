@@ -21,6 +21,7 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
   ZCDemo.HostForm, ZC_KeywordFinderForm;
+{$R *.res}
 
 var
   AppHost: TZCDemoHostForm;
